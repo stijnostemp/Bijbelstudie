@@ -149,6 +149,7 @@ details.jn .in{padding:0 16px 14px}
   <button class="pill" id="trans" aria-haspopup="menu"><span id="tlab">SV</span> <small id="tlong">Statenvertaling ▾</small></button>
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
+    <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling van de Statenvertaling in hedendaags Nederlands; nu Lucas 10 en 11</small></button>
     <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>2010, auteursrechtelijk beschermd: opent bij YouVersion</small></button>
     <button role="menuitemradio" data-tr="BB"><b>BasisBijbel</b><small>2013, auteursrechtelijk beschermd: opent bij YouVersion</small></button>
   </div>
@@ -218,16 +219,17 @@ async function load(ch,keepScroll,bk){
     const ck=BK+ch;C=cache[ck]||(cache[ck]=await (await fetch(`data/${BK}-${String(ch).padStart(2,"0")}.json`)).json());
   }catch(e){$("#text").innerHTML=`<p class="loading sans">Dit hoofdstuk kon niet geladen worden. Probeer het opnieuw.</p>`;return}
   const full=C.done;
-  $("#sub").textContent=`Statenvertaling · ${C.verses.length} verzen`+(full?"":" · studielagen nog in bewerking");
+  $("#sub").textContent=`${TRN==="ST"&&C.verses.some(x=>x.st)?"Stijn-vertaling":"Statenvertaling"} · ${C.verses.length} verzen`+(full?"":" · studielagen nog in bewerking");
   const P=C.pars,vs=C.verses;
-  $("#text").innerHTML=P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}"><sup>${x.v}</sup>${esc(x.sv)}</span>`).join(" ")+`</p>`}).join("");
+  $("#text").innerHTML=P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}"><sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:x.sv)}</span>`).join(" ")+`</p>`}).join("");
   $("#chnav").innerHTML=`<button data-ch="${ch-1}" ${ch<=1?"disabled":""}>‹ ${Bn()} ${ch>1?ch-1:""}</button><button data-ch="${ch+1}" ${ch>=BKS[BK].ch?"disabled":""}>${Bn()} ${ch<BKS[BK].ch?ch+1:""} ›</button>`;
   tnote();if(!keepScroll)scrollTo(0,0);
 }
 function tnote(){
   const ids={HSV:[1990,"Herziene Statenvertaling"],BB:[1276,"BasisBijbel"]};
-  $("#tlab").textContent=TRN;$("#tlong").textContent=(TRN==="SV"?"Statenvertaling":ids[TRN][1])+" ▾";
+  $("#tlab").textContent=TRN;$("#tlong").textContent=(TRN==="SV"?"Statenvertaling":TRN==="ST"?"Stijn-vertaling":ids[TRN][1])+" ▾";
   document.querySelectorAll("#tmenu button").forEach(b=>b.setAttribute("aria-checked",b.dataset.tr===TRN));
+  if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.st)?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt door Claude met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling.":`De Stijn-vertaling is nog niet beschikbaar voor ${Bn()} ${CH}; nu alleen Lucas 10 en 11. Hieronder staat de Statenvertaling.`}</div>`;return}
   $("#tnote").innerHTML=TRN==="SV"?"":`<div class="note2 sans">De ${ids[TRN][1]} is auteursrechtelijk beschermd en mag hier niet worden overgenomen. <a href="https://www.bible.com/bible/${ids[TRN][0]}/${BKS[BK].u}.${CH}.${TRN}">Lees ${Bn()} ${CH} in de ${ids[TRN][1]} ›</a><br>Hieronder blijft de Statenvertaling staan, zodat je op verzen kunt tikken om ze te bestuderen.</div>`;
 }
 
@@ -326,6 +328,7 @@ function vergelijk(x){
      +row("King James Version","1611, Engels, Masoretische tekst",x.kjv,"en")
      +row("Berean Standard Bible","2022, Engels, Masoretische tekst",x.bsb,"en")
    :row("Statenvertaling","1637, Nederlands, Textus Receptus",x.sv)
+   +(x.st?row("Stijn-vertaling","hertaling van de Statenvertaling in hedendaags Nederlands, door Claude",x.st):"")
    +(hasGloss(x)?row("Letterlijk uit het Grieks","werkvertaling van de tool, SBLGNT",x.w.map(w=>g(w[3])).join(" ")):"")
    +row("King James Version","1611, Engels, Textus Receptus",x.kjv,"en")
    +row("Berean Standard Bible","2022, Engels, oudste handschriften",x.bsb,"en"))
@@ -369,7 +372,7 @@ $("#prev").addEventListener("click",()=>step(-1));$("#next").addEventListener("c
 $("#book").addEventListener("click",openPick);$("#pickClose").addEventListener("click",closePick);$("#pickBack").addEventListener("click",pickBooks);
 $("#pickBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.book)pickChapters(b.dataset.book);if(b.dataset.pch){closePick();load(+b.dataset.pch,false,PB)}});
 $("#trans").addEventListener("click",e=>{e.stopPropagation();$("#tmenu").classList.toggle("on")});
-$("#tmenu").addEventListener("click",e=>{const b=e.target.closest("button[data-tr]");if(!b)return;TRN=b.dataset.tr;store.set("bst-tr",TRN);$("#tmenu").classList.remove("on");tnote()});
+$("#tmenu").addEventListener("click",e=>{const b=e.target.closest("button[data-tr]");if(!b)return;TRN=b.dataset.tr;store.set("bst-tr",TRN);$("#tmenu").classList.remove("on");load(CH,true)});
 document.addEventListener("click",e=>{if(!e.target.closest("#tmenu"))$("#tmenu").classList.remove("on")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#pick").classList.contains("on"))return closePick();$("#tmenu").classList.remove("on")}
   if(!$("#sheet").classList.contains("on"))return;if(e.key==="Escape")closeSheet();if(e.key==="ArrowLeft"&&!e.target.closest(".tog"))step(-1);if(e.key==="ArrowRight"&&!e.target.closest(".tog"))step(1)});
