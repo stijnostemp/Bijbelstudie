@@ -200,15 +200,14 @@ const hasGloss=x=>x.w.length&&x.w.every(w=>w[3]);
 const vlab=n=>`${Bn()} ${CH}:`+n.vs[0]+(n.vs[1]>n.vs[0]?"-"+n.vs[1]:"");
 const NVT="Niet van toepassing bij dit vers",TODO="Nog niet uitgewerkt voor dit hoofdstuk";
 const SETS={joods:{k:"joods",naam:"Joodse achtergrond"},hist:{k:"hist",naam:"Historische context"},inter:{k:"inter",naam:"Interessante informatie"},struct:{k:"struct",naam:"Structuur en observatie"},chas:{k:"chas",naam:"Chassidische visie"}};
-const NAMES={grond:"Grondtekst",woord:"Woordstudie",uitleg:"Uitleg uit bronnen",king:"Kingcomments",vergelijk:"Vertalingen vergelijken",xref:"Verwijsteksten"};
-const ACTS=[{k:"grond",t:"Grondtekst"},{k:"struct",t:"Structuur en observatie"},{k:"woord",t:"Woordstudie"},{k:"hist",t:"Historische context"},{k:"joods",t:"Joodse achtergrond"},{k:"uitleg",t:"Uitleg uit bronnen"},{k:"king",t:"Kingcomments"},{k:"vergelijk",t:"Vertalingen vergelijken"},{k:"xref",t:"Verwijsteksten"},{k:"inter",t:"Interessante informatie"},{k:"chas",t:"Chassidische visie"}];
+const NAMES={grond:"Grondtekst",woord:"Woordstudie",uitleg:"Uitleg uit bronnen",vergelijk:"Vertalingen vergelijken",xref:"Verwijsteksten"};
+const ACTS=[{k:"grond",t:"Grondtekst"},{k:"struct",t:"Structuur en observatie"},{k:"woord",t:"Woordstudie"},{k:"hist",t:"Historische context"},{k:"joods",t:"Joodse achtergrond"},{k:"uitleg",t:"Uitleg uit bronnen"},{k:"vergelijk",t:"Vertalingen vergelijken"},{k:"xref",t:"Verwijsteksten"},{k:"inter",t:"Interessante informatie"},{k:"chas",t:"Chassidische visie"}];
 const notes=k=>C[k]||[];
 const OTB=()=>!!BKS[BK].ot;
 const TAAL=x=>!OTB()?"Grieks":x&&x.w.some(w=>w[2][0]==="A")?(x.w.every(w=>w[2][0]==="A")?"Aramees":"Hebreeuws en Aramees"):"Hebreeuws";
 const PRE={b:"in, met, door",c:"en",d:"de, het",k:"als, zoals",l:"naar, voor, tot",m:"van, uit",s:"die, dat",i:"vraagpartikel"};
 const notesFor=(v,k)=>notes(k).filter(n=>v>=n.vs[0]&&v<=n.vs[1]);
 const secFor=v=>(C.uitleg||[]).find(s=>v>=s.vs[0]&&v<=s.vs[1]);
-const kingFor=v=>((C.king||{}).items||[]).find(s=>v>=s.vs[0]&&v<=s.vs[1]);
 
 /* ---------- hoofdstuk laden ---------- */
 async function load(ch,keepScroll,bk){
@@ -242,8 +241,7 @@ function status(k,v){
   if(k==="vergelijk")return{d:(C.variant||{})[v]||x.bsbn.length?"Let op: verschil in grondtekst":OTB()?"SV, letterlijk, Septuaginta, KJV en BSB":"SV, letterlijk, KJV en BSB"};
   if(k==="xref"){const n=(C.xrefN||{})[v]||0;return n?{d:n===1?"1 verwijstekst":n+" verwijsteksten"}:{na:1,d:"Geen verwijsteksten bij dit vers"}}
   if(k==="woord"){if(!C.woord)return{na:1,d:TODO};const n=(C.woord[v]||[]).length;return n?{d:n===1?"1 kernwoord":n+" kernwoorden"}:{na:1,d:NVT}}
-  if(k==="king"){if(!C.king)return{na:1,d:TODO};const s=kingFor(v);return s?{d:s.titel}:{na:1,d:NVT}}
-  if(k==="uitleg"){if(!C.uitleg)return{na:1,d:TODO};const s=secFor(v);return s?{d:s.items.map(i=>i.b.replace("Johannes ","")).join(" en ")}:{na:1,d:NVT}}
+  if(k==="uitleg"){if(!C.uitleg)return{na:1,d:TODO};const s=secFor(v);if(!s)return{na:1,d:NVT};const n=[...new Set(s.items.map(i=>i.b.replace("Johannes ","")))];return{d:n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0]}}
   if(!C[k])return{na:1,d:TODO};
   const c=notesFor(v,k).length;
   return c?{d:c===1?"1 notitie bij dit vers":c+" notities bij dit vers"}:{na:1,d:NVT+(k!=="inter"?" · tik voor het hoofdstuk":""),chap:k!=="inter"};
@@ -310,13 +308,8 @@ function woord(x){
 }
 function uitleg(x){
   const s=secFor(x.v);
-  const body=s?`<p class="vs" style="margin:0 0 12px">${vlab(s)} · ${esc(s.titel)}</p>`+s.items.map(i=>`<div class="jn"><h3 style="margin-top:0">${esc(i.b)}</h3><p class="vs" style="margin:-4px 0 8px">${esc(i.w)}</p><p>${esc(i.t)}</p>${i.c?`<div class="sq" lang="en"><cite>Letterlijk citaat (Engelse uitgave)</cite>“${esc(i.c)}”</div>`:""}<div class="bs"><a href="${esc(i.u)}">Lees de hele uitleg</a></div></div>`).join(""):"";
-  return `<div class="bar">${back}</div>`+body+`<div class="src">Calvijn schreef in het Latijn; de citaten komen uit de Engelse vertaling van de Calvin Translation Society (${OTB()?"Genesis: John King, 1847":"William Pringle, 1845"}). Matthew Henry schreef zijn Commentary on the Whole Bible in 1706-1714. De Nederlandse samenvattingen zijn van de tool; de citaten zijn letterlijk overgenomen.</div>`;
-}
-function king(x){
-  const K=C.king,s=kingFor(x.v);
-  const body=s?`<p class="vs" style="margin:0 0 12px">${vlab(s)} · Kingcomments bij ${Bn()} ${CH}</p><div class="jn"><h3 style="margin-top:0">${esc(s.titel)}</h3><p class="vs" style="margin:-4px 0 8px">Ger de Koning, Kingcomments</p><p>${esc(s.tekst)}</p><div class="bs"><a href="${esc(K.url)}" target="_blank" rel="noopener">Lees de volledige uitleg op Kingcomments</a></div></div>`:"";
-  return `<div class="bar">${back}</div>`+body+`<div class="src">Bron: Ger de Koning, Kingcomments (kingcomments.com, Uitgeverij Daniël). De uitleg is hier in eigen woorden samengevat, want Kingcomments staat het overnemen van de tekst zonder schriftelijke toestemming niet toe. De volledige uitleg staat op de gelinkte pagina.</div>`;
+  const body=s?`<p class="vs" style="margin:0 0 12px">${vlab(s)} · ${esc(s.titel)}</p>`+s.items.map(i=>`<div class="jn"><h3 style="margin-top:0">${esc(i.b)}</h3><p class="vs" style="margin:-4px 0 8px">${esc(i.w)}</p><p>${esc(i.t)}</p>${i.c?`<div class="sq" lang="en"><cite>Letterlijk citaat (Engelse uitgave)</cite>“${esc(i.c)}”</div>`:""}<div class="bs"><a href="${esc(i.u)}">${/gospelinlife/.test(i.u)?"Beluister de hele preek op Gospel in Life":/desiringgod/.test(i.u)?"Lees of beluister de hele uitleg op Desiring God":"Lees de hele uitleg"}</a></div></div>`).join(""):"";
+  return `<div class="bar">${back}</div>`+body+`<div class="src">Calvijn schreef in het Latijn; de citaten komen uit de Engelse vertaling van de Calvin Translation Society (${OTB()?"Genesis: John King, 1847":"William Pringle, 1845"}). Matthew Henry schreef zijn Commentary on the Whole Bible in 1706-1714. De Nederlandse samenvattingen zijn van de tool; de citaten zijn letterlijk overgenomen.${(C.uitleg||[]).some(u=>u.items.some(i=>/Keller|Piper/.test(i.b)))?" Tim Keller (1950-2023) was predikant van Redeemer Presbyterian Church in New York; zijn preken staan op Gospel in Life (gospelinlife.com). John Piper was predikant van Bethlehem Baptist Church in Minneapolis; zijn preken en artikelen staan op Desiring God (desiringgod.org). Hun uitleg is auteursrechtelijk beschermd en daarom hier zonder citaten in eigen woorden samengevat; bij Keller op basis van de beschrijving van de preek op Gospel in Life. Volg de link voor de volledige preek of het artikel.":""}</div>`;
 }
 const XR={};
 function xref(x){
@@ -351,7 +344,7 @@ function vergelijk(x){
 function draw(){
   const x=X(cur);if(!x)return;
   $("#shTitle").textContent=`${Bn()} ${CH}:${x.v}`+(SETS[view]?" · "+SETS[view].naam:NAMES[view]?" · "+NAMES[view]:"");
-  $("#sbody").innerHTML=view==="grond"?grond(x):view==="woord"?woord(x):view==="uitleg"?uitleg(x):view==="king"?king(x):view==="vergelijk"?vergelijk(x):view==="xref"?xref(x):SETS[view]?studie(x,view):menu(x);
+  $("#sbody").innerHTML=view==="grond"?grond(x):view==="woord"?woord(x):view==="uitleg"?uitleg(x):view==="vergelijk"?vergelijk(x):view==="xref"?xref(x):SETS[view]?studie(x,view):menu(x);
   $("#sbody").scrollTop=0;$("#prev").disabled=x.v<=1;$("#next").disabled=x.v>=last();
   document.querySelectorAll(".v.sel").forEach(e=>e.classList.remove("sel"));
   const el=document.querySelector(`.v[data-v="${x.v}"]`);if(el){el.classList.add("sel");const r=el.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.35)scrollTo({top:scrollY+r.top-90,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
