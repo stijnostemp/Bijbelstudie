@@ -229,7 +229,7 @@ async function load(ch,keepScroll,bk){
 function tnote(){
   $("#tlab").textContent=TRN;$("#tlong").textContent=(TRN==="SV"?"Statenvertaling":"Stijn-vertaling")+" ▾";
   document.querySelectorAll("#tmenu button").forEach(b=>b.setAttribute("aria-checked",b.dataset.tr===TRN));
-  if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.st)?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt door Claude met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling.":`De Stijn-vertaling is nog niet beschikbaar voor ${Bn()} ${CH}; nu alleen voor Lucas. Hieronder staat de Statenvertaling.`}</div>`;return}
+  if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.st)?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling.":`De Stijn-vertaling is nog niet beschikbaar voor ${Bn()} ${CH}; nu alleen voor Lucas. Hieronder staat de Statenvertaling.`}</div>`;return}
   $("#tnote").innerHTML="";
 }
 
