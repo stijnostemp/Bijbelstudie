@@ -100,6 +100,7 @@ details.jn .in{padding:0 16px 14px}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .jump button{background:var(--chip);padding:0 14px;font-size:14px}
 .intro p{font-size:17px;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:0 0 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%}.legend .dj{background:var(--acc)}.legend .dh{background:light-dark(#c0392b,#ff7a6e)}
 .dots{display:inline-flex;flex-direction:column;gap:2px;vertical-align:5px;margin-right:3px}.dots i{display:block;width:6px;height:6px;border-radius:50%}.dots .dj{background:var(--acc)}.dots .dh{background:light-dark(#c0392b,#ff7a6e)}
 .v.jd sup::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-left:2px;vertical-align:2px;opacity:.6}
 .mt{width:100%;border-collapse:collapse;font:14px/1.45 "IBM Plex Sans",sans-serif;margin:0 0 6px}
@@ -221,7 +222,7 @@ async function load(ch,keepScroll,bk){
   $("#sub").textContent=`${TRN==="ST"&&C.verses.some(x=>x.st)?"Stijn-vertaling":"Statenvertaling"} · ${C.verses.length} verzen`+(full?"":" · studielagen nog in bewerking");
   const DOT2=BK==="lucas"&&(CH===11||CH===12);const dots=v=>{const j=notesFor(v,"joods").length,h=notesFor(v,"hist").length;return j||h?`<span class="dots" aria-hidden="true"><i${j?' class="dj" title="Joodse achtergrond"':""}></i><i${h?' class="dh" title="Historische context"':""}></i></span>`:""};
   const P=C.pars,vs=C.verses;
-  $("#text").innerHTML=P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${!DOT2&&notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}">${DOT2?dots(x.v):""}<sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:x.sv)}</span>`).join(" ")+`</p>`}).join("");
+  $("#text").innerHTML=(DOT2?'<p class="legend sans"><span><i class="dj"></i> = Joodse achtergrond</span><span><i class="dh"></i> = Historische context</span></p>':"")+P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${!DOT2&&notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}">${DOT2?dots(x.v):""}<sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:x.sv)}</span>`).join(" ")+`</p>`}).join("");
   $("#chnav").innerHTML=`<button data-ch="${ch-1}" ${ch<=1?"disabled":""}>‹ ${Bn()} ${ch>1?ch-1:""}</button><button data-ch="${ch+1}" ${ch>=BKS[BK].ch?"disabled":""}>${Bn()} ${ch<BKS[BK].ch?ch+1:""} ›</button>`;
   tnote();if(!keepScroll)scrollTo(0,0);
 }
