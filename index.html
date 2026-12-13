@@ -151,6 +151,7 @@ details.jn .in{padding:0 16px 14px}
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
     <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling van de Statenvertaling in hedendaags Nederlands; nu heel Lucas</small></button>
+    <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>2010, met toestemming gebruikt; opent bij YouVersion zolang de tekst hier nog niet staat</small></button>
   </div>
 </div></header>
 
@@ -191,7 +192,7 @@ let BK=BKS[store.get("bst-bk","lucas")]?store.get("bst-bk","lucas"):"lucas";
 const Bn=()=>BKS[BK].n;let BOOK=META[BK];
 const OT=["Genesis","Exodus","Leviticus","Numeri","Deuteronomium","Jozua","Richteren","Ruth","1 Samuël","2 Samuël","1 Koningen","2 Koningen","1 Kronieken","2 Kronieken","Ezra","Nehemia","Esther","Job","Psalmen","Spreuken","Prediker","Hooglied","Jesaja","Jeremia","Klaagliederen","Ezechiël","Daniël","Hosea","Joël","Amos","Obadja","Jona","Micha","Nahum","Habakuk","Sefanja","Haggaï","Zacharia","Maleachi"];
 const NT=["Mattheüs","Marcus","Lucas","Johannes","Handelingen","Romeinen","1 Korinthe","2 Korinthe","Galaten","Efeze","Filippenzen","Kolossenzen","1 Thessalonicenzen","2 Thessalonicenzen","1 Timotheüs","2 Timotheüs","Titus","Filemon","Hebreeën","Jakobus","1 Petrus","2 Petrus","1 Johannes","2 Johannes","3 Johannes","Judas","Openbaring"];
-let C=null,CH=9,cur=null,view="menu",lit=store.get("bst-lit","0")==="1",jscope=store.get("bst-jscope","vers"),TRN=store.get("bst-tr","SV");if(TRN!=="SV"&&TRN!=="ST")TRN="SV";
+let C=null,CH=9,cur=null,view="menu",lit=store.get("bst-lit","0")==="1",jscope=store.get("bst-jscope","vers"),TRN=store.get("bst-tr","SV");if(!["SV","ST","HSV"].includes(TRN))TRN="SV";
 const cache={};
 const last=()=>C.verses[C.verses.length-1].v;
 const X=v=>C.verses.find(x=>x.v===v);
@@ -219,17 +220,18 @@ async function load(ch,keepScroll,bk){
     const ck=BK+ch;C=cache[ck]||(cache[ck]=await (await fetch(`data/${BK}-${String(ch).padStart(2,"0")}.json`)).json());
   }catch(e){$("#text").innerHTML=`<p class="loading sans">Dit hoofdstuk kon niet geladen worden. Probeer het opnieuw.</p>`;return}
   const full=C.done;
-  $("#sub").textContent=`${TRN==="ST"&&C.verses.some(x=>x.st)?"Stijn-vertaling":"Statenvertaling"} · ${C.verses.length} verzen`+(full?"":" · studielagen nog in bewerking");
+  $("#sub").textContent=`${TRN==="ST"&&C.verses.some(x=>x.st)?"Stijn-vertaling":TRN==="HSV"&&C.verses.some(x=>x.hsv)?"Herziene Statenvertaling":"Statenvertaling"} · ${C.verses.length} verzen`+(full?"":" · studielagen nog in bewerking");
   const DOT2=true;const dots=v=>{const j=notesFor(v,"joods").length,h=notesFor(v,"hist").length;return j||h?`<span class="dots" aria-hidden="true"><i${j?' class="dj" title="Joodse achtergrond"':""}></i><i${h?' class="dh" title="Historische context"':""}></i></span>`:""};
   const P=C.pars,vs=C.verses;
-  $("#text").innerHTML=(DOT2?'<p class="legend sans"><span><i class="dj"></i> = Joodse achtergrond</span><span><i class="dh"></i> = Historische context</span></p>':"")+P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${!DOT2&&notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}">${DOT2?dots(x.v):""}<sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:x.sv)}</span>`).join(" ")+`</p>`}).join("");
+  $("#text").innerHTML=(DOT2?'<p class="legend sans"><span><i class="dj"></i> = Joodse achtergrond</span><span><i class="dh"></i> = Historische context</span></p>':"")+P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${!DOT2&&notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}">${DOT2?dots(x.v):""}<sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:TRN==="HSV"&&x.hsv?x.hsv:x.sv)}</span>`).join(" ")+`</p>`}).join("");
   $("#chnav").innerHTML=`<button data-ch="${ch-1}" ${ch<=1?"disabled":""}>‹ ${Bn()} ${ch>1?ch-1:""}</button><button data-ch="${ch+1}" ${ch>=BKS[BK].ch?"disabled":""}>${Bn()} ${ch<BKS[BK].ch?ch+1:""} ›</button>`;
   tnote();if(!keepScroll)scrollTo(0,0);
 }
 function tnote(){
-  $("#tlab").textContent=TRN;$("#tlong").textContent=(TRN==="SV"?"Statenvertaling":"Stijn-vertaling")+" ▾";
+  $("#tlab").textContent=TRN;$("#tlong").textContent=({SV:"Statenvertaling",ST:"Stijn-vertaling",HSV:"Herziene Statenvertaling"}[TRN])+" ▾";
   document.querySelectorAll("#tmenu button").forEach(b=>b.setAttribute("aria-checked",b.dataset.tr===TRN));
   if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.st)?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling.":`De Stijn-vertaling is nog niet beschikbaar voor ${Bn()} ${CH}; nu alleen voor Lucas. Hieronder staat de Statenvertaling.`}</div>`;return}
+  if(TRN==="HSV"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.hsv)?"Herziene Statenvertaling © 2010 Stichting HSV, met toestemming gebruikt.":`De Herziene Statenvertaling staat nog niet op deze site voor ${Bn()} ${CH}. <a href="https://www.bible.com/bible/1990/${BKS[BK].u}.${CH}.HSV" target="_blank" rel="noopener">Lees ${Bn()} ${CH} in de HSV bij YouVersion ›</a><br>Hieronder staat de Statenvertaling, zodat je op verzen kunt tikken om ze te bestuderen.`}</div>`;return}
   $("#tnote").innerHTML="";
 }
 
@@ -330,16 +332,18 @@ function vergelijk(x){
   const vn=(C.variant||{})[x.v];
   const body=(vn?`<div class="rd" style="background:var(--hl)"><small style="color:inherit">Verschil in grondtekst</small><p>${esc(vn)}</p></div>`:x.bsbn.length?`<div class="rd" style="background:var(--hl)"><small style="color:inherit">Verschil in grondtekst (voetnoot van de BSB, Engels)</small><p lang="en">${esc(x.bsbn.join(" "))}</p></div>`:"")
    +(OTB()?row("Statenvertaling","1637, Nederlands, Masoretische tekst",x.sv)
+     +(x.hsv?row("Herziene Statenvertaling","2010, Nederlands, Masoretische tekst",x.hsv):"")
      +(hasGloss(x)?row("Letterlijk uit het "+TAAL(x),"werkvertaling van de tool, WLC",x.w.map(w=>g(w[3])).join(" ")):"")
      +(x.lxx?`<div class="sq" lang="grc"><cite>Septuaginta · 3e-2e eeuw v.Chr., Grieks (Rahlfs)</cite><span class="lxx">${esc(x.lxx)}</span></div>`:"")
      +row("King James Version","1611, Engels, Masoretische tekst",x.kjv,"en")
      +row("Berean Standard Bible","2022, Engels, Masoretische tekst",x.bsb,"en")
    :row("Statenvertaling","1637, Nederlands, Textus Receptus",x.sv)
    +(x.st?row("Stijn-vertaling","hertaling van de Statenvertaling in hedendaags Nederlands",x.st):"")
+   +(x.hsv?row("Herziene Statenvertaling","2010, Nederlands, Textus Receptus",x.hsv):"")
    +(hasGloss(x)?row("Letterlijk uit het Grieks","werkvertaling van de tool, SBLGNT",x.w.map(w=>g(w[3])).join(" ")):"")
    +row("King James Version","1611, Engels, Textus Receptus",x.kjv,"en")
    +row("Berean Standard Bible","2022, Engels, oudste handschriften",x.bsb,"en"))
-   +`<div class="bs"><b>Ook lezen:</b><a href="https://www.stepbible.org/?q=version=${OTB()?"OHB|version=LXX":"SBLG"}|version=KJV|reference=${BKS[BK].o}.${CH}.${x.v}">${OTB()?"Hebreeuws, Grieks":"Grieks"} en Engels in STEP</a></div>`;
+   +`<div class="bs"><b>Ook lezen:</b>${x.hsv?"":`<a href="https://www.bible.com/bible/1990/${BKS[BK].u}.${CH}.${x.v}.HSV" target="_blank" rel="noopener">HSV</a>`}<a href="https://www.stepbible.org/?q=version=${OTB()?"OHB|version=LXX":"SBLG"}|version=KJV|reference=${BKS[BK].o}.${CH}.${x.v}">${OTB()?"Hebreeuws, Grieks":"Grieks"} en Engels in STEP</a></div>`;
   return `<div class="bar">${back}</div>`+body+`<div class="src">${OTB()?"De Statenvertaling, de King James, de HSV en de BSB volgen alle de Masoretische tekst, de Hebreeuwse tekst zoals joodse schriftgeleerden die tot in de middeleeuwen hebben overgeleverd. Op enkele plaatsen kiezen moderne vertalingen een lezing uit de Septuaginta, de Samaritaanse Pentateuch of de Dode-Zeerollen. De Septuaginta is de Griekse vertaling die de eerste christenen lazen; het Nieuwe Testament citeert vaak uit deze vertaling.":"De Statenvertaling en de King James volgen dezelfde Griekse tekst (Textus Receptus), net als de HSV. Moderne vertalingen zoals de BSB, NBV21 en BasisBijbel volgen de oudste handschriften (Nestle-Aland)."}</div>`;
 }
 
