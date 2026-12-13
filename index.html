@@ -150,8 +150,6 @@ details.jn .in{padding:0 16px 14px}
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
     <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling van de Statenvertaling in hedendaags Nederlands; nu heel Lucas</small></button>
-    <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>2010, auteursrechtelijk beschermd: opent bij YouVersion</small></button>
-    <button role="menuitemradio" data-tr="BB"><b>BasisBijbel</b><small>2013, auteursrechtelijk beschermd: opent bij YouVersion</small></button>
   </div>
 </div></header>
 
@@ -192,7 +190,7 @@ let BK=BKS[store.get("bst-bk","lucas")]?store.get("bst-bk","lucas"):"lucas";
 const Bn=()=>BKS[BK].n;let BOOK=META[BK];
 const OT=["Genesis","Exodus","Leviticus","Numeri","Deuteronomium","Jozua","Richteren","Ruth","1 Samuël","2 Samuël","1 Koningen","2 Koningen","1 Kronieken","2 Kronieken","Ezra","Nehemia","Esther","Job","Psalmen","Spreuken","Prediker","Hooglied","Jesaja","Jeremia","Klaagliederen","Ezechiël","Daniël","Hosea","Joël","Amos","Obadja","Jona","Micha","Nahum","Habakuk","Sefanja","Haggaï","Zacharia","Maleachi"];
 const NT=["Mattheüs","Marcus","Lucas","Johannes","Handelingen","Romeinen","1 Korinthe","2 Korinthe","Galaten","Efeze","Filippenzen","Kolossenzen","1 Thessalonicenzen","2 Thessalonicenzen","1 Timotheüs","2 Timotheüs","Titus","Filemon","Hebreeën","Jakobus","1 Petrus","2 Petrus","1 Johannes","2 Johannes","3 Johannes","Judas","Openbaring"];
-let C=null,CH=9,cur=null,view="menu",lit=store.get("bst-lit","0")==="1",jscope=store.get("bst-jscope","vers"),TRN=store.get("bst-tr","SV");
+let C=null,CH=9,cur=null,view="menu",lit=store.get("bst-lit","0")==="1",jscope=store.get("bst-jscope","vers"),TRN=store.get("bst-tr","SV");if(TRN!=="SV"&&TRN!=="ST")TRN="SV";
 const cache={};
 const last=()=>C.verses[C.verses.length-1].v;
 const X=v=>C.verses.find(x=>x.v===v);
@@ -226,11 +224,10 @@ async function load(ch,keepScroll,bk){
   tnote();if(!keepScroll)scrollTo(0,0);
 }
 function tnote(){
-  const ids={HSV:[1990,"Herziene Statenvertaling"],BB:[1276,"BasisBijbel"]};
-  $("#tlab").textContent=TRN;$("#tlong").textContent=(TRN==="SV"?"Statenvertaling":TRN==="ST"?"Stijn-vertaling":ids[TRN][1])+" ▾";
+  $("#tlab").textContent=TRN;$("#tlong").textContent=(TRN==="SV"?"Statenvertaling":"Stijn-vertaling")+" ▾";
   document.querySelectorAll("#tmenu button").forEach(b=>b.setAttribute("aria-checked",b.dataset.tr===TRN));
   if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.st)?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt door Claude met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling.":`De Stijn-vertaling is nog niet beschikbaar voor ${Bn()} ${CH}; nu alleen voor Lucas. Hieronder staat de Statenvertaling.`}</div>`;return}
-  $("#tnote").innerHTML=TRN==="SV"?"":`<div class="note2 sans">De ${ids[TRN][1]} is auteursrechtelijk beschermd en mag hier niet worden overgenomen. <a href="https://www.bible.com/bible/${ids[TRN][0]}/${BKS[BK].u}.${CH}.${TRN}">Lees ${Bn()} ${CH} in de ${ids[TRN][1]} ›</a><br>Hieronder blijft de Statenvertaling staan, zodat je op verzen kunt tikken om ze te bestuderen.</div>`;
+  $("#tnote").innerHTML="";
 }
 
 /* ---------- pop-up menu ---------- */
