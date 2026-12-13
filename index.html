@@ -329,7 +329,7 @@ function vergelijk(x){
      +row("King James Version","1611, Engels, Masoretische tekst",x.kjv,"en")
      +row("Berean Standard Bible","2022, Engels, Masoretische tekst",x.bsb,"en")
    :row("Statenvertaling","1637, Nederlands, Textus Receptus",x.sv)
-   +(x.st?row("Stijn-vertaling","hertaling van de Statenvertaling in hedendaags Nederlands, door Claude",x.st):"")
+   +(x.st?row("Stijn-vertaling","hertaling van de Statenvertaling in hedendaags Nederlands",x.st):"")
    +(hasGloss(x)?row("Letterlijk uit het Grieks","werkvertaling van de tool, SBLGNT",x.w.map(w=>g(w[3])).join(" ")):"")
    +row("King James Version","1611, Engels, Textus Receptus",x.kjv,"en")
    +row("Berean Standard Bible","2022, Engels, oudste handschriften",x.bsb,"en"))
