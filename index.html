@@ -150,7 +150,7 @@ details.jn .in{padding:0 16px 14px}
   <button class="pill" id="trans" aria-haspopup="menu"><span id="tlab">SV</span> <small id="tlong">Statenvertaling ▾</small></button>
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
-    <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling van de Statenvertaling in hedendaags Nederlands; nu Mattheüs, Marcus, Lucas en Johannes</small></button>
+    <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling van de Statenvertaling in hedendaags Nederlands; nu Genesis, Mattheüs, Marcus, Lucas en Johannes</small></button>
     <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>2010, met toestemming gebruikt; opent bij YouVersion zolang de tekst hier nog niet staat</small></button>
   </div>
 </div></header>
@@ -229,7 +229,7 @@ async function load(ch,keepScroll,bk){
 function tnote(){
   $("#tlab").textContent=TRN;$("#tlong").textContent=({SV:"Statenvertaling",ST:"Stijn-vertaling",HSV:"Herziene Statenvertaling"}[TRN])+" ▾";
   document.querySelectorAll("#tmenu button").forEach(b=>b.setAttribute("aria-checked",b.dataset.tr===TRN));
-  if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.st)?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling.":`De Stijn-vertaling is nog niet beschikbaar voor ${Bn()} ${CH}; nu voor Mattheüs, Marcus, Lucas en Johannes. Hieronder staat de Statenvertaling.`}</div>`;return}
+  if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.st)?(OTB()?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Hebreeuwse grondtekst ernaast. Ze volgt de Statenvertaling en haar Hebreeuwse tekst (de Masoretische tekst) zo dicht mogelijk, ook in de versindeling. Waar de Statenvertaling een woord toevoegt dat niet in het Hebreeuws staat, volgt de Stijn-vertaling de Statenvertaling. De Godsnaam (JHWH), die de Statenvertaling als HEERE weergeeft, staat hier als HEER.":"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling."):`De Stijn-vertaling is nog niet beschikbaar voor ${Bn()} ${CH}; nu voor Genesis, Mattheüs, Marcus, Lucas en Johannes. Hieronder staat de Statenvertaling.`}</div>`;return}
   if(TRN==="HSV"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.hsv)?"Herziene Statenvertaling © 2010 Stichting HSV, met toestemming gebruikt.":`De Herziene Statenvertaling staat nog niet op deze site voor ${Bn()} ${CH}. <a href="https://www.bible.com/bible/1990/${BKS[BK].u}.${CH}.HSV" target="_blank" rel="noopener">Lees ${Bn()} ${CH} in de HSV bij YouVersion ›</a><br>Hieronder staat de Statenvertaling, zodat je op verzen kunt tikken om ze te bestuderen.`}</div>`;return}
   $("#tnote").innerHTML="";
 }
