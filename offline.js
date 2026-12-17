@@ -1,0 +1,160 @@
+// Offline lezen: registreert de service worker en voegt een knop toe waarmee je boeken kunt downloaden.
+(()=>{
+const SUP="serviceWorker" in navigator&&"caches" in window;
+const DATA="bst-data",FONTS="bst-fonts";
+const NAMES={genesis:"Genesis",exodus:"Exodus",psalmen:"Psalmen",daniel:"Daniël",hosea:"Hosea",jona:"Jona",mattheus:"Mattheüs",marcus:"Marcus",lucas:"Lucas",johannes:"Johannes",handelingen:"Handelingen",romeinen:"Romeinen"};
+const ORDER=["genesis","exodus","leviticus","numeri","deuteronomium","jozua","richteren","ruth","psalmen","spreuken","prediker","jesaja","jeremia","ezechiel","daniel","hosea","joel","amos","jona","micha","mattheus","marcus","lucas","johannes","handelingen","romeinen"];
+const nm=k=>NAMES[k]||k.charAt(0).toUpperCase()+k.slice(1);
+const pad=n=>String(n).padStart(2,"0");
+const mb=b=>(b/1048576).toFixed(b<1048576*10?1:0).replace(".",",")+" MB";
+const abs=p=>new URL(p,document.baseURI).href;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+
+if(SUP)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+let BOOKS=null,busy=null,stop=false;
+const files=(k,b)=>{const a=[];for(let c=1;c<=b.ch;c++)a.push(`data/${k}-${pad(c)}.json`,`data/xref-${k}-${pad(c)}.json`);return a};
+
+// ---- stijl en knop ----
+const css=document.createElement("style");
+css.textContent=`.top .in #trans{margin-left:auto}
+#offBtn{flex:none;width:40px;min-height:40px;padding:0;display:grid;place-items:center;color:var(--soft);background:none}
+#offBtn svg{width:22px;height:22px}#offBtn.on{color:var(--acc)}
+#offl .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+#offl .row .t{flex:1}#offl .row b{display:block;font-weight:600}#offl .row small{color:var(--soft);font-size:13px}
+#offl .row small.ok{color:var(--acc)}
+#offl .row button,#offl .all button{background:var(--chip);padding:0 14px;font-size:14px;min-height:40px}
+#offl .all{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+#offl .all button.main{background:var(--acc);color:var(--bg);font-weight:600}
+#offl p{font-size:15px;line-height:1.5;margin:8px 0}
+#offl .tip{background:var(--hl);border-radius:10px;padding:10px 14px}
+#offl .prog{font-size:14px;color:var(--soft);min-height:1.5em}
+#offl .bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;margin:4px 0 0}#offl .bar i{display:block;height:100%;background:var(--acc);width:0}
+.offmsg{font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:var(--hl);border-radius:10px;padding:12px 14px;margin:20px 0}
+.offmsg button{margin-top:8px;background:var(--chip);padding:0 14px}`;
+document.head.appendChild(css);
+
+const ICON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>`;
+
+function init(){
+  watchText();
+  const head=document.querySelector(".top .in");if(!head)return;
+  const btn=document.createElement("button");btn.id="offBtn";btn.className="sans";btn.type="button";
+  btn.setAttribute("aria-label","Offline lezen");btn.title="Offline lezen";btn.innerHTML=ICON;
+  head.appendChild(btn);
+  const dlg=document.createElement("div");dlg.className="pick";dlg.id="offl";dlg.setAttribute("role","dialog");dlg.setAttribute("aria-modal","true");dlg.setAttribute("aria-labelledby","offT");
+  dlg.innerHTML=`<div class="ph sans"><span style="width:44px"></span><h2 id="offT">Offline lezen</h2><button class="ib" id="offClose" aria-label="Sluiten">×</button></div><div class="pb sans" id="offBody"></div>`;
+  document.body.appendChild(dlg);
+  btn.addEventListener("click",open);
+  dlg.querySelector("#offClose").addEventListener("click",close);
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&dlg.classList.contains("on"))close()});
+  dlg.addEventListener("click",onClick);
+  if(SUP)status().then(s=>{if(s&&s.some(b=>b.have))btn.classList.add("on")});
+}
+function open(){document.getElementById("offl").classList.add("on");document.body.style.overflow="hidden";render()}
+function close(){document.getElementById("offl").classList.remove("on");document.body.style.overflow=""}
+
+async function loadBooks(){
+  if(BOOKS)return BOOKS;
+  const r=await fetch("data/books.json",{cache:"no-cache"}).catch(()=>null)||await caches.match(abs("data/books.json"),{ignoreSearch:true});
+  if(!r||!r.ok)throw new Error("books");
+  const j=await r.json();
+  BOOKS=Object.keys(j).sort((a,b)=>{const i=ORDER.indexOf(a),k=ORDER.indexOf(b);return(i<0?99:i)-(k<0?99:k)}).map(k=>({k,...j[k]}));
+  return BOOKS;
+}
+async function status(){
+  try{
+    const B=await loadBooks();const c=await caches.open(DATA);
+    const have=new Set((await c.keys()).map(r=>new URL(r.url).pathname.split("/").pop()));
+    return B.map(b=>{let n=0;for(let i=1;i<=b.ch;i++)if(have.has(`${b.k}-${pad(i)}.json`))n++;return{...b,have:n}});
+  }catch(e){return null}
+}
+
+async function render(msg){
+  const el=document.getElementById("offBody");
+  if(!SUP){el.innerHTML=`<p>Deze browser ondersteunt geen offline opslag. Probeer Safari (iPhone/iPad) of Chrome.</p>`;return}
+  const S=await status();
+  if(!S){el.innerHTML=`<p>De lijst met boeken kon niet worden geladen. Controleer je internetverbinding en probeer het opnieuw.</p>`;return}
+  const total=S.reduce((a,b)=>a+b.bytes,0),rest=S.reduce((a,b)=>a+b.bytes*(1-b.have/b.ch),0),all=S.every(b=>b.have===b.ch),any=S.some(b=>b.have);
+  let est="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.usage)est=` Nu in gebruik: ${mb(e.usage)}.`}}catch(e){}
+  const tip=IOS&&!STANDALONE?`<p class="tip"><b>iPhone/iPad:</b> zet de site eerst op je beginscherm (in Safari: deelknop, dan <i>Zet op beginscherm</i>). Open de app vanaf het beginscherm en download daar. Safari en de beginscherm-app bewaren hun gegevens apart, en Safari kan opgeslagen gegevens na een paar weken zonder gebruik wissen.</p>`:"";
+  el.innerHTML=`<p>Download boeken om ze zonder internet te lezen, met grondtekst, toelichtingen en verwijsteksten. Gedownloade boeken worden bijgewerkt zodra je weer online bent.</p>${tip}
+  <div class="all">${busy?`<button data-off="stop">Stoppen</button>`:`<button class="main" data-off="all" ${all?"disabled":""}>${all?"Alles is offline beschikbaar":"Alles downloaden ("+(any?"nog ":"")+mb(rest)+")"}</button>${any?`<button data-off="delall">Alles verwijderen</button>`:""}`}</div>
+  <div class="prog" id="offProg">${msg||""}</div><div class="bar" id="offBar" style="${busy?"":"display:none"}"><i></i></div>
+  <h3>Boeken</h3>
+  ${S.map(b=>{const done=b.have===b.ch;const st=done?`<small class="ok">✓ Offline beschikbaar</small>`:b.have?`<small>${b.have} van ${b.ch} hoofdstukken offline</small>`:`<small>${b.ch} hoofdstuk${b.ch===1?"":"ken"}, ${mb(b.bytes)}</small>`;
+    return `<div class="row"><div class="t"><b>${nm(b.k)}</b>${st}</div>${busy?"":done?`<button data-off="del" data-bk="${b.k}">Verwijderen</button>`:`<button data-off="get" data-bk="${b.k}">${b.have?"Aanvullen":"Downloaden"}</button>`}${done&&!busy?"":b.have&&!busy?`<button data-off="del" data-bk="${b.k}" aria-label="${nm(b.k)} verwijderen">×</button>`:""}</div>`}).join("")}
+  <p class="vs" style="margin-top:16px">Alles samen is ongeveer ${mb(total)}.${est}</p>`;
+}
+
+async function onClick(e){
+  const b=e.target.closest("[data-off]");if(!b)return;
+  const a=b.dataset.off;
+  if(a==="stop"){stop=true;return}
+  if(busy)return;
+  if(a==="get")return download([BOOKS.find(x=>x.k===b.dataset.bk)]);
+  if(a==="all")return download(BOOKS);
+  if(a==="del")return remove([BOOKS.find(x=>x.k===b.dataset.bk)]);
+  if(a==="delall")return remove(BOOKS);
+}
+
+async function cacheFonts(){
+  try{
+    const link=[...document.querySelectorAll('link[rel=stylesheet]')].find(l=>l.href.includes("fonts.googleapis.com"));if(!link)return;
+    const c=await caches.open(FONTS);const r=await fetch(link.href);if(!r.ok)return;
+    const txt=await r.clone().text();await c.put(link.href,r);
+    const urls=[...new Set([...txt.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map(m=>m[1]))];
+    for(const u of urls){if(await c.match(u))continue;try{const f=await fetch(u);if(f.ok)await c.put(u,f)}catch(e){}}
+  }catch(e){}
+}
+
+async function download(list){
+  busy=true;stop=false;await render("Voorbereiden…");
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+  try{const reg=await navigator.serviceWorker.ready;if(!reg)throw 0}catch(e){}
+  const c=await caches.open(DATA);
+  const have=new Set((await c.keys()).map(r=>new URL(r.url).pathname.split("/").pop()));
+  const todo=list.flatMap(b=>files(b.k,b)).filter(f=>!have.has(f.split("/").pop()));
+  let n=0,fail=0;const N=todo.length;
+  const prog=document.getElementById("offProg"),bar=document.querySelector("#offBar i");
+  const tick=()=>{if(prog)prog.textContent=`Downloaden… ${n} van ${N} bestanden`;if(bar)bar.style.width=(N?n/N*100:100)+"%"};
+  tick();
+  const queue=todo.slice();
+  async function worker(){
+    while(queue.length&&!stop){
+      const f=queue.shift();
+      try{const r=await fetch(f,{cache:"no-cache"});if(r.ok)await c.put(abs(f),r);else if(!f.includes("/xref-"))fail++}
+      catch(e){fail++;if(e&&e.name==="QuotaExceededError"){stop=true}}
+      n++;tick();
+    }
+  }
+  await Promise.all(Array.from({length:6},worker));
+  await cacheFonts();
+  busy=false;
+  const msg=stop?"Gestopt. Wat al binnen was, blijft bewaard.":fail?`Klaar, maar ${fail} bestand${fail===1?"":"en"} lukte${fail===1?"":"n"} niet. Probeer het later opnieuw.`:"Klaar. Deze boeken zijn nu offline beschikbaar.";
+  stop=false;await render(msg);
+  document.getElementById("offBtn").classList.add("on");
+}
+
+async function remove(list){
+  const c=await caches.open(DATA);
+  const names=new Set(list.flatMap(b=>files(b.k,b)).map(f=>f.split("/").pop()));
+  for(const r of await c.keys())if(names.has(new URL(r.url).pathname.split("/").pop()))await c.delete(r);
+  const s=await status();document.getElementById("offBtn").classList.toggle("on",!!(s&&s.some(b=>b.have)));
+  render(list.length>1?"Alle offline boeken zijn verwijderd.":`${nm(list[0].k)} is verwijderd.`);
+}
+
+// Als een hoofdstuk offline niet geladen kan worden: wijs op de downloadknop.
+function watchText(){
+  const t=document.getElementById("text");if(!t)return;
+  new MutationObserver(()=>{
+    if(navigator.onLine||t.querySelector(".offmsg")||!/niet geladen/.test(t.textContent))return;
+    const d=document.createElement("div");d.className="offmsg";
+    d.innerHTML=`Je bent offline en dit hoofdstuk is nog niet gedownload.<br><button type="button">Offline lezen</button>`;
+    d.querySelector("button").addEventListener("click",open);t.appendChild(d);
+  }).observe(t,{childList:true});
+}
+
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
