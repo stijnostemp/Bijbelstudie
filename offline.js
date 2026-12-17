@@ -29,6 +29,10 @@ css.textContent=`.top .in #trans{margin-left:auto}
 #offl .all button.main{background:var(--acc);color:var(--bg);font-weight:600}
 #offl p{font-size:15px;line-height:1.5;margin:8px 0}
 #offl .tip{background:var(--hl);border-radius:10px;padding:10px 14px}
+#offl .how{background:var(--chip);border-radius:10px;padding:10px 14px;margin:10px 0}
+#offl .how summary{font-weight:600;cursor:pointer;min-height:28px}
+#offl .how ol{padding-left:20px;margin:8px 0;font-size:15px;line-height:1.5}#offl .how li{margin:0 0 8px}
+#offl .how p{font-size:14px}
 #offl .prog{font-size:14px;color:var(--soft);min-height:1.5em}
 #offl .bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;margin:4px 0 0}#offl .bar i{display:block;height:100%;background:var(--acc);width:0}
 .offmsg{font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:var(--hl);border-radius:10px;padding:12px 14px;margin:20px 0}
@@ -78,8 +82,17 @@ async function render(msg){
   if(!S){el.innerHTML=`<p>De lijst met boeken kon niet worden geladen. Controleer je internetverbinding en probeer het opnieuw.</p>`;return}
   const total=S.reduce((a,b)=>a+b.bytes,0),rest=S.reduce((a,b)=>a+b.bytes*(1-b.have/b.ch),0),all=S.every(b=>b.have===b.ch),any=S.some(b=>b.have);
   let est="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.usage)est=` Nu in gebruik: ${mb(e.usage)}.`}}catch(e){}
-  const tip=IOS&&!STANDALONE?`<p class="tip"><b>iPhone/iPad:</b> zet de site eerst op je beginscherm (in Safari: deelknop, dan <i>Zet op beginscherm</i>). Open de app vanaf het beginscherm en download daar. Safari en de beginscherm-app bewaren hun gegevens apart, en Safari kan opgeslagen gegevens na een paar weken zonder gebruik wissen.</p>`:"";
-  el.innerHTML=`<p>Download boeken om ze zonder internet te lezen, met grondtekst, toelichtingen en verwijsteksten. Gedownloade boeken worden bijgewerkt zodra je weer online bent.</p>${tip}
+  const tip=IOS&&!STANDALONE?`<p class="tip"><b>Je gebruikt nu Safari.</b> Zet de site eerst op je beginscherm (stap 1 hieronder) en download daarna in die app.</p>`:IOS&&STANDALONE?`<p class="tip">✓ Je gebruikt de app vanaf je beginscherm. Hier kun je downloaden.</p>`:"";
+  const how=`<details class="how" ${any?"":"open"}><summary>Zo werkt het</summary>
+  <ol>
+  <li><b>Zet de site op je beginscherm.</b> iPhone/iPad: open de site in Safari, tik op de deelknop (het vierkantje met de pijl omhoog) en kies <i>Zet op beginscherm</i>. Android: tik in Chrome op ⋮ en kies <i>App installeren</i> of <i>Toevoegen aan startscherm</i>. Op een computer kun je meteen downloaden.</li>
+  <li><b>Open Bijbelstudie vanaf je beginscherm</b> en tik rechtsboven op de downloadknop.</li>
+  <li><b>Kies een boek of Alles downloaden.</b> Wacht tot er <i>Offline beschikbaar</i> bij staat. Daarna kun je zonder internet lezen.</li>
+  </ol>
+  <p><b>Wat wordt bewaard?</b> Per hoofdstuk de bijbeltekst, de grondtekst met letterlijke vertaling, alle toelichtingen (woordstudie, historische context, Joodse achtergrond, uitleg uit bronnen, interessante informatie, chassidische visie), het vergelijken van vertalingen en de verwijsteksten. Hoofdstukken die je gewoon leest worden ook vanzelf bewaard. Zodra je weer online bent, worden gedownloade boeken bijgewerkt. Links naar andere websites (zoals Sefaria of de HSV bij YouVersion) werken alleen met internet.</p>
+  <p><b>Let op bij iPhone/iPad:</b> Safari en de app op je beginscherm bewaren hun gegevens apart. Download dus in de app op je beginscherm. Safari kan opgeslagen gegevens na een paar weken zonder gebruik wissen; de app op je beginscherm niet.</p>
+  </details>`;
+  el.innerHTML=`<p>Download boeken om ze zonder internet te lezen, met grondtekst, toelichtingen en verwijsteksten. </p>${tip}${how}
   <div class="all">${busy?`<button data-off="stop">Stoppen</button>`:`<button class="main" data-off="all" ${all?"disabled":""}>${all?"Alles is offline beschikbaar":"Alles downloaden ("+(any?"nog ":"")+mb(rest)+")"}</button>${any?`<button data-off="delall">Alles verwijderen</button>`:""}`}</div>
   <div class="prog" id="offProg">${msg||""}</div><div class="bar" id="offBar" style="${busy?"":"display:none"}"><i></i></div>
   <h3>Boeken</h3>
