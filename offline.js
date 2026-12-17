@@ -14,6 +14,28 @@ const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.sta
 if(SUP)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 let BOOKS=null,busy=null,stop=false;
+const ANDROID=/Android/i.test(navigator.userAgent);
+const PLATS=[["ios","iPhone / iPad"],["android","Android"],["pc","Computer"]];
+let plat=IOS?"ios":ANDROID?"android":"pc";
+const HOW={
+ios:`<ol>
+<li><b>Open de site in Safari.</b> Zet hem op je beginscherm: tik op de deelknop (het vierkantje met de pijl omhoog, onderaan of naast de adresbalk) en kies <i>Zet op beginscherm</i>. Zie je die optie niet, scrol dan in het menu naar beneden. Tik daarna op <i>Voeg toe</i>.</li>
+<li><b>Open Bijbelstudie vanaf je beginscherm</b> (het blauwe icoon met het boek) en tik rechtsboven op de downloadknop.</li>
+<li><b>Kies een boek of Alles downloaden.</b> Laat de app open tot er <i>Offline beschikbaar</i> bij staat.</li>
+</ol>
+<p><b>Let op:</b> Safari en de app op je beginscherm bewaren hun gegevens apart. Download dus in de app op je beginscherm, niet in Safari. Safari kan opgeslagen gegevens na een paar weken zonder gebruik wissen; de app op je beginscherm niet.</p>`,
+android:`<ol>
+<li><b>Open de site in Chrome.</b> Tik rechtsboven op ⋮ en kies <i>App installeren</i> of <i>Toevoegen aan startscherm</i>, en bevestig. In Samsung Internet: tik op ≡ (onderaan), dan <i>Pagina toevoegen aan</i> en <i>Startscherm</i>.</li>
+<li><b>Open Bijbelstudie vanaf je startscherm</b> (het blauwe icoon met het boek) en tik rechtsboven op de downloadknop.</li>
+<li><b>Kies een boek of Alles downloaden.</b> Laat de app open tot er <i>Offline beschikbaar</i> bij staat.</li>
+</ol>
+<p><b>Goed om te weten:</b> op Android delen Chrome en de app op je startscherm dezelfde opslag. Wat je in de een downloadt, is ook in de ander beschikbaar. Wis je in Chrome de sitegegevens of browsegegevens, dan zijn de downloads weg.</p>`,
+pc:`<ol>
+<li><b>Tik of klik rechtsboven op de downloadknop</b> en kies een boek of Alles downloaden. Op een computer hoef je niets te installeren.</li>
+<li><b>Wacht tot er <i>Offline beschikbaar</i> bij staat.</b> Daarna opent de site ook zonder internet, in dezelfde browser.</li>
+<li><b>Wil je hem als losse app?</b> In Chrome of Edge kun je op het installeer-icoon in de adresbalk klikken (of in het menu <i>App installeren</i> kiezen). Dat is niet nodig voor offline lezen.</li>
+</ol>
+<p><b>Let op:</b> downloads horen bij de browser waarin je ze maakt. Wis je de browsegegevens, dan zijn ze weg.</p>`};
 const files=(k,b)=>{const a=[];for(let c=1;c<=b.ch;c++)a.push(`data/${k}-${pad(c)}.json`,`data/xref-${k}-${pad(c)}.json`);return a};
 
 // ---- stijl en knop ----
@@ -29,6 +51,13 @@ css.textContent=`.top .in #trans{margin-left:auto}
 #offl .all button.main{background:var(--acc);color:var(--bg);font-weight:600}
 #offl p{font-size:15px;line-height:1.5;margin:8px 0}
 #offl .tip{background:var(--hl);border-radius:10px;padding:10px 14px}
+#offl .how{background:var(--chip);border-radius:10px;padding:10px 14px;margin:10px 0}
+#offl .how summary{font-weight:600;cursor:pointer;min-height:28px}
+#offl .how ol{padding-left:20px;margin:8px 0;font-size:15px;line-height:1.5}#offl .how li{margin:0 0 8px}
+#offl .how p{font-size:14px}
+#offl .seg{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin:4px 0 6px}
+#offl .seg button{flex:1;min-height:38px;padding:0 6px;font-size:14px;font-weight:500;background:none;color:var(--soft)}
+#offl .seg button.cur{background:var(--acc);color:var(--bg);font-weight:600}
 #offl .prog{font-size:14px;color:var(--soft);min-height:1.5em}
 #offl .bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;margin:4px 0 0}#offl .bar i{display:block;height:100%;background:var(--acc);width:0}
 .offmsg{font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:var(--hl);border-radius:10px;padding:12px 14px;margin:20px 0}
@@ -78,8 +107,15 @@ async function render(msg){
   if(!S){el.innerHTML=`<p>De lijst met boeken kon niet worden geladen. Controleer je internetverbinding en probeer het opnieuw.</p>`;return}
   const total=S.reduce((a,b)=>a+b.bytes,0),rest=S.reduce((a,b)=>a+b.bytes*(1-b.have/b.ch),0),all=S.every(b=>b.have===b.ch),any=S.some(b=>b.have);
   let est="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.usage)est=` Nu in gebruik: ${mb(e.usage)}.`}}catch(e){}
-  const tip=IOS&&!STANDALONE?`<p class="tip"><b>iPhone/iPad:</b> zet de site eerst op je beginscherm (in Safari: deelknop, dan <i>Zet op beginscherm</i>). Open de app vanaf het beginscherm en download daar. Safari en de beginscherm-app bewaren hun gegevens apart, en Safari kan opgeslagen gegevens na een paar weken zonder gebruik wissen.</p>`:"";
-  el.innerHTML=`<p>Download boeken om ze zonder internet te lezen, met grondtekst, toelichtingen en verwijsteksten. Gedownloade boeken worden bijgewerkt zodra je weer online bent.</p>${tip}
+  const tip=IOS&&!STANDALONE?`<p class="tip"><b>Je gebruikt nu Safari.</b> Zet de site eerst op je beginscherm (zie hieronder) en download daarna in die app.</p>`:STANDALONE?`<p class="tip">✓ Je gebruikt de app vanaf je beginscherm. Hier kun je downloaden.</p>`:"";
+  const how=`<details class="how" ${any?"":"open"}><summary>Zo werkt het</summary>
+  <p style="margin-top:10px">Kies je apparaat:</p>
+  <div class="seg" role="tablist">${PLATS.map(([k,t])=>`<button type="button" role="tab" data-plat="${k}" aria-selected="${k===plat}" class="${k===plat?"cur":""}">${t}</button>`).join("")}</div>
+  <div id="howBody">${HOW[plat]}</div>
+  <p><b>Wat wordt bewaard?</b> Per hoofdstuk de bijbeltekst, de grondtekst met letterlijke vertaling, alle toelichtingen (woordstudie, historische context, Joodse achtergrond, uitleg uit bronnen, interessante informatie, chassidische visie), het vergelijken van vertalingen en de verwijsteksten. Hoofdstukken die je gewoon leest worden ook vanzelf bewaard. Links naar andere websites (zoals Sefaria of de HSV bij YouVersion) werken alleen met internet.</p>
+  <p><b>En als de site wordt bijgewerkt?</b> Je downloads blijven bewaard. Open je een gedownload hoofdstuk terwijl je online bent, dan wordt het op de achtergrond bijgewerkt. Komen er nieuwe hoofdstukken of boeken bij, dan zie je hieronder bijvoorbeeld <i>40 van 50 hoofdstukken offline</i>; tik dan op <i>Aanvullen</i>.</p>
+  </details>`;
+  el.innerHTML=`<p>Download boeken om ze zonder internet te lezen, met grondtekst, toelichtingen en verwijsteksten. </p>${tip}${how}
   <div class="all">${busy?`<button data-off="stop">Stoppen</button>`:`<button class="main" data-off="all" ${all?"disabled":""}>${all?"Alles is offline beschikbaar":"Alles downloaden ("+(any?"nog ":"")+mb(rest)+")"}</button>${any?`<button data-off="delall">Alles verwijderen</button>`:""}`}</div>
   <div class="prog" id="offProg">${msg||""}</div><div class="bar" id="offBar" style="${busy?"":"display:none"}"><i></i></div>
   <h3>Boeken</h3>
@@ -89,6 +125,8 @@ async function render(msg){
 }
 
 async function onClick(e){
+  const pb=e.target.closest("[data-plat]");
+  if(pb){plat=pb.dataset.plat;document.querySelectorAll("#offl [data-plat]").forEach(x=>{const on=x.dataset.plat===plat;x.classList.toggle("cur",on);x.setAttribute("aria-selected",on)});document.getElementById("howBody").innerHTML=HOW[plat];return}
   const b=e.target.closest("[data-off]");if(!b)return;
   const a=b.dataset.off;
   if(a==="stop"){stop=true;return}
