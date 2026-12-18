@@ -166,11 +166,28 @@ details.jn .in{padding:0 16px 14px}
 .tlx{margin-top:10px;text-align:left}.tlx summary{cursor:pointer;color:var(--acc);text-align:center;font-weight:600;min-height:32px}
 .tlx p{margin:10px 0}.tll,.tls{padding-left:18px;margin:8px 0}.tll li{margin:2px 0}.tll li.near{background:var(--hl);border-radius:4px}
 .tll small{color:var(--soft)}.tls a{color:inherit}
+#book{white-space:nowrap}@media (max-width:440px){#tlong{display:none}#tlab::after{content:" ▾";font-size:12px;color:var(--soft)}#feBtn{padding:0 11px}}
+.fechip{margin:-18px 0 24px;font-size:14px;text-align:center}.fechip a{color:var(--acc);font-weight:600}
+#feBody .intro{margin-bottom:18px}.fep{line-height:1.5}
+.febar{position:relative;height:22px;margin:22px 0 0;border-radius:6px;overflow:hidden}
+.febar .fem{position:absolute;top:0;height:100%;background:var(--chip)}.febar .fem.alt{background:var(--line)}
+.fek{position:absolute;top:3px;height:16px;border-radius:4px;background:light-dark(#8a6d3b,#d6b878);display:block}.fek.pel{background:var(--acc)}
+.feax{position:relative;height:30px;font-size:11px;color:var(--soft)}.feax span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.2;top:3px}.feax small{display:block;font-size:9.5px}
+@media (max-width:560px){.febar,.feax,.fecap{display:none}}
+.fecal{width:100%;margin:6px 0 4px;font-size:14.5px}.fecal td{vertical-align:top;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}.fecal a{color:var(--acc);font-weight:600}.fecal small{color:var(--soft)}
+.fecap{text-align:center;margin:4px 0 14px}
+.fenav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fenav a{background:var(--chip);border-radius:999px;padding:6px 12px;color:inherit;text-decoration:none;font-size:13.5px;font-weight:600}
+.fe{border-top:1px solid var(--line);padding:18px 0 8px;scroll-margin-top:8px}
+.fe h3{font:600 19px "IBM Plex Sans",sans-serif;color:inherit;margin:0 0 2px}.fe h3 span{font-weight:400;color:var(--soft);font-size:17px;margin-left:6px}
+.fe h4{font:600 13px "IBM Plex Sans",sans-serif;color:var(--soft);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.fe p{line-height:1.55;margin:4px 0}.fewh{color:var(--soft);font-size:14px}
+.ferefs a{color:var(--acc)}.febr{margin:12px 0 6px}.febr summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px}
 </style>
 </head>
 <body>
 <header class="top"><div class="in sans" style="position:relative">
   <button class="pill" id="book" aria-haspopup="dialog">Lukas 9 <small>▾</small></button>
+  <button class="pill" id="feBtn" aria-haspopup="dialog">Feesten</button>
   <button class="pill" id="trans" aria-haspopup="menu"><span id="tlab">SV</span> <small id="tlong">Statenvertaling ▾</small></button>
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
@@ -183,6 +200,7 @@ details.jn .in{padding:0 16px 14px}
   <h1 id="h1">Lukas 9</h1>
   <p class="sub sans" id="sub"></p>
   <div id="tl"></div>
+  <div id="fec"></div>
   <div id="tnote"></div>
   <span class="hint sans" id="hint">Tik op een vers om het te bestuderen.</span>
   <div id="text"><p class="loading sans">Hoofdstuk laden…</p></div>
@@ -195,6 +213,11 @@ details.jn .in{padding:0 16px 14px}
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickT">
   <div class="ph sans"><button class="ib" id="pickBack" aria-label="Terug" style="visibility:hidden">‹</button><h2 id="pickT">Kies een boek</h2><button class="ib" id="pickClose" aria-label="Sluiten">×</button></div>
   <div class="pb sans" id="pickBody"></div>
+</div>
+
+<div class="pick" id="fe" role="dialog" aria-modal="true" aria-labelledby="feT">
+  <div class="ph sans"><h2 id="feT">Joodse feesten</h2><button class="ib" id="feClose" aria-label="Sluiten">×</button></div>
+  <div class="pb sans" id="feBody"></div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -425,6 +448,140 @@ Object.assign(TLNOTE,{
  opb:["Irenaeus (ca. 180 n.Chr.) schrijft dat Johannes het visioen zag tegen het einde van de regering van Domitianus, dus ca. 95 n.Chr. Een minderheid van uitleggers dateert Openbaring vóór de val van Jeruzalem, ca. 68 n.Chr.",["iren"]]
 });
 
+/* ---------- Joodse feesten: overzicht met bijbelplaatsen, uitleg en bronnen ---------- */
+// Wordt via /*FE*/ in body.html ingevoegd door build.js.
+// m = maand (1 = Nisan, Ex 12:2), d = dag; tot = [maand,dag] van de laatste dag. Bijbelplaatsen: "Boek h:v" met de Nederlandse boeknaam uit OT/NT.
+// Bronnen worden alleen genoemd voor wat er werkelijk staat; citaten uit de Statenvertaling komen uit src/sv.xml.
+const FEB={
+ ed:(h,t)=>({n:`Alfred Edersheim, The Temple: Its Ministry and Services (1874), hoofdstuk ${t}`,u:`https://ccel.org/ccel/edersheim/temple/temple.${h}.html`}),
+ sef:(r,t)=>({n:`${t} (Sefaria, Hebreeuws en Engels)`,u:`https://www.sefaria.org/${r}`}),
+};
+const FEM=["Nisan","Ijar","Sivan","Tammuz","Av","Elul","Tisjri","Chesjvan","Kislev","Tevet","Sjevat","Adar"];
+const FEMG=["maart/april","april/mei","mei/juni","juni/juli","juli/aug","aug/sept","sept/okt","okt/nov","nov/dec","dec/jan","jan/feb","feb/maart"];
+const FEINTRO={
+ lees:"In Leviticus 23 noemt God de feesten Zijn \u201cgezette hoogtijden\u201d (Hebreeuws mo\u2019adim, vastgestelde tijden). Het jaar volgt de maan: elke maand begint bij nieuwe maan, en de eerste maand is Nisan, in het voorjaar (Exodus 12:2). Een dag begint bij zonsondergang (Leviticus 23:32: \u201cvan den avond tot den avond\u201d). Driemaal per jaar moesten de mannen naar het heiligdom optrekken: op het feest van de ongezuurde broden, het Wekenfeest en het Loofhuttenfeest (Deuteronomium 16:16). Daarom zie je in de evangeliën en Handelingen zoveel mensen in Jeruzalem rond Pesach, Pinksteren en Loofhutten. Chanoeka en Poerim zijn later ingesteld en staan niet in de wet van Mozes.",
+ let:"Let bij het lezen vooral op de tijdsaanduidingen. Johannes bouwt zijn evangelie op rond de feesten (Pesach in 2:13, 6:4 en 11:55, Loofhutten in 7:2, Chanoeka in 10:22), en wat Jezus op zo'n feest zegt, sluit vaak aan bij wat er op dat moment in de tempel gebeurde.",
+ bron:[{n:"Statenvertaling: Leviticus 23, Exodus 12:2, Deuteronomium 16:16"},FEB.ed("xii","12: Festive Cycles and Arrangement of the Calendar"),FEB.sef("Mishnah_Rosh_Hashanah.1.1","Misjna Rosj Hasjana 1:1 (Nisan als nieuwjaar voor de feesten, Tisjri voor de jaartelling)")]
+};
+const FEEST=[
+{id:"sabbat",n:"Sabbat",h:"שַׁבָּת",tr:"sjabbat",wanneer:"Elke zevende dag, van vrijdagavond tot zaterdagavond",
+ kern:["Leviticus 23:3","Zes dagen zal men het werk doen, maar op den zevenden dag is de sabbat der rust, een heilige samenroeping; geen werk zult gij doen; het is des HEEREN sabbat, in al uw woningen."],
+ wat:"De sabbat staat in Leviticus 23 voorop, vóór alle jaarlijkse feesten. In Exodus 20:8-11 rust de sabbat op de schepping (God rustte op de zevende dag), in Deuteronomium 5:15 op de bevrijding uit Egypte. Hij is een teken van het verbond tussen God en Israël (Exodus 31:13-17).",
+ tempel:"In de tijd van Jezus kwamen Joden op sabbat samen in de synagoge voor het lezen van de wet en de profeten (Lukas 4:16-21; Handelingen 13:14-15). De Misjna somt 39 hoofdsoorten van werk op die op sabbat verboden zijn (Misjna Sjabbat 7:2). In de tempel werden op sabbat extra offers gebracht (Numeri 28:9-10) en wisselden de priesterafdelingen.",
+ let:"De conflicten in de evangeliën gaan niet over de vraag óf de sabbat geldt, maar over de uitleg van wat werk is: aren plukken (Marcus 2:23-28), genezen (Marcus 3:1-6; Lukas 13:10-17; Johannes 5 en 9). Jezus noemt Zich \u201cHeere ook van den sabbat\u201d (Marcus 2:28). Een \u201csabbatsreis\u201d (Handelingen 1:12) is de afstand die je op sabbat mocht lopen. Paulus noemt de sabbatten \u201ceen schaduw der toekomende dingen\u201d (Kolossenzen 2:16-17), Hebreeën spreekt van een \u201crust\u201d die nog overblijft (Hebreeën 4:9).",
+ ot:["Genesis 2:2-3","Exodus 16:23-30","Exodus 20:8-11","Exodus 31:13-17","Leviticus 23:3","Numeri 28:9-10","Deuteronomium 5:12-15","Nehemia 13:15-22","Jesaja 56:2-6","Jesaja 58:13-14"],
+ nt:["Mattheüs 12:1-14","Marcus 2:23-28","Marcus 3:1-6","Lukas 4:16","Lukas 13:10-17","Lukas 14:1-6","Johannes 5:9-18","Johannes 9:14-16","Handelingen 1:12","Handelingen 13:14-44","Kolossenzen 2:16-17","Hebreeën 4:9"],
+ bron:[FEB.ed("xi","11: Sabbath in the Temple"),FEB.sef("Mishnah_Shabbat.7.2","Misjna Sjabbat 7:2, de 39 hoofdsoorten van werk")]},
+
+{id:"pesach",n:"Pesach (Pascha)",h:"פֶּסַח",tr:"pesach",m:1,d:14,pel:1,wanneer:"14 Nisan, in de avond (maart/april)",
+ kern:["Exodus 12:14","En deze dag zal ulieden wezen ter gedachtenis, en gij zult hem den HEERE tot een feest vieren; gij zult hem vieren onder uw geslachten tot een eeuwige inzetting."],
+ wat:"Pesach herdenkt de nacht van de uittocht uit Egypte, toen de HEERE de huizen met het bloed van het lam aan de deurposten \u201cvoorbijging\u201d (Hebreeuws pasach, Exodus 12:13, 23). Het lam werd geslacht op 14 Nisan \u201ctussen de twee avonden\u201d (Exodus 12:6) en gegeten met ongezuurd brood en bittere kruiden (Exodus 12:8). Er mocht geen been van gebroken worden (Exodus 12:46).",
+ tempel:"Na de bouw van de tempel werd het lam in Jeruzalem geslacht (Deuteronomium 16:5-7). Volgens de Misjna gebeurde dat in drie groepen in de voorhof, terwijl priesters in rijen het bloed in schalen naar het altaar doorgaven (Misjna Pesachim 5:5). Josephus noemt voor één Pesach 256.500 geofferde lammeren (Joodse Oorlog 6.424). Bij de maaltijd moest het lam, het ongezuurde brood en de bittere kruiden besproken worden, en \u201cin elk geslacht\u201d moest ieder zich zien alsof hij zelf uit Egypte was getrokken (Misjna Pesachim 10:5).",
+ let:"Het laatste avondmaal is in Mattheüs, Marcus en Lukas een paasmaaltijd (Lukas 22:15: \u201cdit pascha met u te eten\u201d). Johannes legt de nadruk op het sterven van Jezus op de \u201cvoorbereiding van het pascha\u201d (Johannes 19:14) en past Exodus 12:46 op Hem toe: \u201cGeen been van Hem zal verbroken worden\u201d (Johannes 19:36). Over hoe Johannes 18:28 zich daartoe verhoudt, wordt verschillend gedacht. Edersheim houdt vast aan een paasmaaltijd op de avond van 14 Nisan; een veelgegeven verklaring is dat \u201chet pascha eten\u201d ook de offermaaltijden van de feestweek kan omvatten (vergelijk Deuteronomium 16:2, waar het pascha ook runderen omvat). Paulus zegt het rechtstreeks: \u201cook ons Pascha is voor ons geslacht, namelijk Christus\u201d (1 Korinthe 5:7).",
+ ot:["Exodus 12:1-28","Exodus 12:43-49","Leviticus 23:5","Numeri 9:1-14","Deuteronomium 16:1-7","Jozua 5:10-11","2 Koningen 23:21-23","2 Kronieken 30:1-27","2 Kronieken 35:1-19","Ezra 6:19-22","Ezechiël 45:21"],
+ nt:["Mattheüs 26:2","Mattheüs 26:17-30","Marcus 14:1","Marcus 14:12-26","Lukas 2:41-43","Lukas 22:1-20","Johannes 2:13-23","Johannes 6:4","Johannes 11:55-56","Johannes 12:1","Johannes 13:1","Johannes 18:28","Johannes 18:39","Johannes 19:14","Johannes 19:36","1 Korinthe 5:7-8","Hebreeën 11:28"],
+ bron:[FEB.ed("xiii","13: The Passover"),FEB.ed("xiv","14: The Paschal Feast and the Lord's Supper"),FEB.sef("Mishnah_Pesachim.5.5","Misjna Pesachim 5:5, het slachten in drie groepen"),FEB.sef("Mishnah_Pesachim.10.5","Misjna Pesachim 10:5, \u201cin elk geslacht\u201d"),{n:"Flavius Josephus, De Joodse Oorlog 6.424 (vertaling Whiston, Lexundria)",u:"https://lexundria.com/j_bj/6.424/wst"}]},
+
+{id:"matsot",n:"Feest van de ongezuurde broden",h:"חַג הַמַּצּוֹת",tr:"chag hamatsot",m:1,d:15,tot:[1,21],pel:1,wanneer:"15 tot en met 21 Nisan (maart/april)",
+ kern:["Leviticus 23:6","En op den vijftienden dag der derzelver maand is het feest van de ongezuurde broden des HEEREN; zeven dagen zult gij ongezuurde broden eten."],
+ wat:"Direct na het pesachlam volgen zeven dagen waarin geen zuurdesem in huis mag zijn (Exodus 12:15-20). Het ongezuurde brood herinnert aan de haast van de uittocht: het deeg was nog niet gerezen (Exodus 12:34, 39). De eerste en de zevende dag zijn heilige samenroepingen (Leviticus 23:7-8).",
+ tempel:"In de tijd van het Nieuwe Testament werden Pesach en de ongezuurde broden samen als één feest gezien. Daarom zegt Lukas: \u201chet feest der ongezuurde broden, gezegd Pascha\u201d (Lukas 22:1). Het was een van de drie pelgrimsfeesten (Deuteronomium 16:16).",
+ let:"Zuurdesem is in de Schrift vaak een beeld van iets dat ongemerkt alles doortrekt. Jezus waarschuwt voor de zuurdesem van de Farizeeën (Marcus 8:15; Lukas 12:1), en Paulus gebruikt het opruimen van de zuurdesem voor Pesach als beeld voor de gemeente: \u201cZuivert dan den ouden zuurdesem uit\u201d (1 Korinthe 5:7-8). Als Handelingen zegt \u201cna de dagen der ongezuurde broden\u201d (Handelingen 12:3-4; 20:6), is dat een tijdsaanduiding in het Joodse jaar.",
+ ot:["Exodus 12:15-20","Exodus 12:34-39","Exodus 13:3-10","Exodus 23:15","Leviticus 23:6-8","Numeri 28:16-25","Deuteronomium 16:3-8","Deuteronomium 16:16"],
+ nt:["Mattheüs 26:17","Marcus 14:1","Marcus 14:12","Lukas 22:1","Lukas 22:7","Handelingen 12:3-4","Handelingen 20:6","1 Korinthe 5:6-8"],
+ bron:[FEB.ed("xv","15: The Feast of Unleavened Bread and the Day of Pentecost")]},
+
+{id:"omer",n:"Eerstelingen (de eerste garf)",h:"עֹמֶר / רֵאשִׁית",tr:"omer, resjit",m:1,d:16,wanneer:"De dag na de sabbat in de paasweek; volgens de Farizeeën 16 Nisan",
+ kern:["Leviticus 23:10","Spreek tot de kinderen Israels, en zeg tot hen: Als gij in het land zult gekomen zijn, hetwelk Ik u geven zal, en gij zijn oogst zult inoogsten, dan zult gij een garf der eerstelingen van uw oogst tot den priester brengen."],
+ wat:"De eerste garf van de gersteoogst werd voor de HEERE bewogen \u201cdes anderen daags na den sabbat\u201d (Leviticus 23:11). Pas daarna mocht men van de nieuwe oogst eten (Leviticus 23:14). Vanaf die dag werden vijftig dagen geteld tot het Wekenfeest (Leviticus 23:15-16).",
+ tempel:"Over \u201cde sabbat\u201d in Leviticus 23:11 was verschil van mening. De Farizeese uitleg las het als de eerste feestdag, zodat de garf op 16 Nisan werd gemaaid. De Boethusiërs (verwant aan de Sadduceeën) lazen het als de wekelijkse sabbat, zodat het altijd een zondag werd. Volgens de Misjna werd het maaien daarom extra openbaar gedaan, met vragen en antwoorden over en weer (Misjna Menachot 10:3).",
+ let:"Paulus noemt de opgestane Christus \u201cde Eersteling dergenen, die ontslapen zijn\u201d (1 Korinthe 15:20, 23). Hij gebruikt daarvoor het Griekse aparchè, hetzelfde woord dat de Griekse vertaling (Septuaginta) in Leviticus 23:10 voor de eerste garf heeft. Of Paulus hier bewust aan deze garf dacht, zegt hij niet; het woord is wel hetzelfde. Jezus stond op op de eerste dag van de week (Marcus 16:2), in de paasweek.",
+ ot:["Leviticus 23:9-14","Jozua 5:11-12"],
+ nt:["Marcus 16:2","1 Korinthe 15:20-23","Romeinen 8:23","Romeinen 11:16","Jakobus 1:18"],
+ bron:[FEB.sef("Mishnah_Menachot.10.3","Misjna Menachot 10:3, het maaien van de garf en de Boethusiërs"),FEB.ed("xv","15: The Feast of Unleavened Bread and the Day of Pentecost"),{n:"Septuaginta, Leviticus 23:10 (ἀπαρχὴν τοῦ θερισμοῦ), uit de LXX-tekst die de site gebruikt"}]},
+
+{id:"weken",n:"Wekenfeest (Pinksteren)",h:"שָׁבֻעוֹת",tr:"sjavoeot",m:3,d:6,pel:1,wanneer:"Vijftig dagen na de eerste garf, rond 6 Sivan (mei/juni)",
+ kern:["Leviticus 23:16","Tot den anderen dag, na den zevenden sabbat, zult gij vijftig dagen tellen, dan zult gij een nieuw spijsoffer den HEERE offeren."],
+ wat:"Na zeven weken tellen volgt het feest van de tarweoogst (Exodus 34:22). Er werden twee broden geofferd die, anders dan bij bijna alle offers, met zuurdesem gebakken waren (Leviticus 23:17). Het heet ook \u201cfeest van den oogst\u201d (Exodus 23:16). Het Griekse pentèkostè (vijftigste) werd ons \u201cPinksteren\u201d.",
+ tempel:"Het was een pelgrimsfeest, dus Jeruzalem zat vol Joden van buiten het land. Dat verklaart de lange lijst van volken in Handelingen 2:9-11. In de Joodse traditie werd het feest verbonden met de wetgeving op de Sinaï: Israël kwam in de derde maand bij de Sinaï aan (Exodus 19:1), en de Talmoed noemt het Wekenfeest \u201cde dag waarop de Thora gegeven is\u201d (Babylonische Talmoed, Pesachim 68b).",
+ let:"De uitstorting van de Heilige Geest gebeurt \u201cals de dag van het Pinksterfeest vervuld werd\u201d (Handelingen 2:1). Wie de Joodse achtergrond kent, ziet de samenhang: op het feest dat aan de wet op de Sinaï herinnerde, wordt de Geest gegeven, en het feest van de eerste oogst wordt het begin van de oogst uit de volken. Dat laatste is een uitleg, geen uitspraak van Lukas zelf. Paulus wilde op Pinksteren in Jeruzalem zijn (Handelingen 20:16) en bleef tot Pinksteren in Efeze (1 Korinthe 16:8).",
+ ot:["Exodus 19:1","Exodus 23:16","Exodus 34:22","Leviticus 23:15-21","Numeri 28:26-31","Deuteronomium 16:9-12","2 Kronieken 8:13"],
+ nt:["Handelingen 2:1-41","Handelingen 20:16","1 Korinthe 16:8"],
+ bron:[FEB.ed("xv","15: The Feast of Unleavened Bread and the Day of Pentecost"),FEB.sef("Pesachim.68b","Babylonische Talmoed, Pesachim 68b")]},
+
+{id:"bazuin",n:"Bazuinfeest (Rosj Hasjana)",h:"יוֹם תְּרוּעָה / רֹאשׁ הַשָּׁנָה",tr:"jom troe\u2019a, rosj hasjana",m:7,d:1,wanneer:"1 Tisjri (september/oktober)",
+ kern:["Leviticus 23:24","Spreek tot de kinderen Israels, zeggende: In de zevende maand, op den eersten der maand, zult gij een rust hebben, een gedachtenis des geklanks, een heilige samenroeping."],
+ wat:"De eerste dag van de zevende maand is een rustdag met \u201cgeklank\u201d, het blazen op de ramshoorn (Hebreeuws teroe\u2019a, Numeri 29:1). De wet zegt verder weinig over de betekenis. Psalm 81:4 noemt het blazen \u201cin de nieuwe maan\u201d op de feestdag. Na de ballingschap las Ezra op deze dag de wet voor aan het volk (Nehemia 8:3).",
+ tempel:"De naam Rosj Hasjana (begin van het jaar) is later; in de Bijbel heet het zo niet. De Misjna maakt 1 Tisjri het nieuwjaar voor de jaartelling, terwijl Nisan het begin blijft voor de feesten (Misjna Rosj Hasjana 1:1). Ze noemt het ook een dag van oordeel, waarop \u201calle schepselen voor Hem voorbijgaan als schapen\u201d (Misjna Rosj Hasjana 1:2). Het blazen opent de tien dagen tot de Grote Verzoendag.",
+ let:"Het Nieuwe Testament noemt dit feest nergens bij naam. Sommige uitleggers verbinden het met de \u201claatste bazuin\u201d (1 Korinthe 15:52; 1 Thessalonicenzen 4:16; Mattheüs 24:31), maar die verbinding legt het Nieuwe Testament zelf niet. Lees die teksten dus eerst in hun eigen verband.",
+ ot:["Leviticus 23:23-25","Numeri 10:10","Numeri 29:1-6","Nehemia 8:1-12","Psalmen 81:4"],
+ nt:[],
+ bron:[FEB.ed("xvii","17: The New Moons; The Feast of Trumpets, or New Year's Day"),FEB.sef("Mishnah_Rosh_Hashanah.1.2","Misjna Rosj Hasjana 1:2, de dag van oordeel")]},
+
+{id:"verzoen",n:"Grote Verzoendag (Jom Kipoer)",h:"יוֹם הַכִּפֻּרִים",tr:"jom hakipoeriem",m:7,d:10,wanneer:"10 Tisjri (september/oktober)",
+ kern:["Leviticus 16:30","Want op dien dag zal hij voor u verzoening doen, om u te reinigen; van al uw zonden zult gij voor het aangezicht des HEEREN gereinigd worden."],
+ wat:"De enige dag in het jaar waarop de hogepriester het heilige der heiligen binnenging, met bloed (Leviticus 16:2, 34). Hij sprenkelde het bloed op het verzoendeksel van de ark. Van twee bokken werd er één geofferd en de andere, beladen met de zonden van het volk, de woestijn in gezonden (Leviticus 16:7-22). Het volk moest zijn \u201czielen verootmoedigen\u201d (Leviticus 16:29), wat vasten betekent.",
+ tempel:"De Misjna beschrijft de hele dag in het traktaat Joma. Als de hogepriester bij de belijdenis over de bok de Naam van God uitsprak, knielden priesters en volk in de voorhof en vielen op hun aangezicht (Misjna Joma 6:2).",
+ let:"\u201cDe vasten\u201d in Handelingen 27:9 is deze dag: het was dus al herfst, de gevaarlijke tijd om te varen. De brief aan de Hebreeën legt de verbinding uitdrukkelijk: de hogepriester ging \u201ceenmaal des jaars, niet zonder bloed\u201d binnen (Hebreeën 9:7), Christus \u201cdoor Zijn eigen bloed, eenmaal\u201d (Hebreeën 9:12). In Romeinen 3:25 en Hebreeën 9:5 staat hilastèrion, het woord dat de Septuaginta gebruikt voor het verzoendeksel (Exodus 25:17).",
+ ot:["Exodus 30:10","Leviticus 16:1-34","Leviticus 23:26-32","Leviticus 25:9","Numeri 29:7-11"],
+ nt:["Handelingen 27:9","Romeinen 3:25","Hebreeën 9:1-28","Hebreeën 10:1-22","Hebreeën 13:11-12"],
+ bron:[FEB.ed("xviii","18: The Day of Atonement"),FEB.sef("Mishnah_Yoma.6.2","Misjna Joma 6:2, de belijdenis en het uitspreken van de Naam"),{n:"Septuaginta, Exodus 25:17 (ἱλαστήριον), uit de LXX-tekst die de site gebruikt"}]},
+
+{id:"loof",n:"Loofhuttenfeest (Soekot)",h:"סֻכּוֹת",tr:"soekot",m:7,d:15,tot:[7,22],pel:1,wanneer:"15 tot en met 21 Tisjri, met een slotdag op 22 Tisjri (september/oktober)",
+ kern:["Leviticus 23:42","Zeven dagen zult gij in de loofhutten wonen; alle inboorlingen in Israel zullen in loofhutten wonen;"],
+ wat:"Zeven dagen woont Israël in hutten van takken, ter herinnering aan de woestijntocht (Leviticus 23:42-43). Het is ook het feest van de inzameling aan het eind van de oogst (Exodus 23:16) en het meest vreugdevolle feest: \u201cgij zult \u2026 zeven dagen vrolijk zijn\u201d (Leviticus 23:40). De achtste dag is een afsluitende feestdag (Leviticus 23:36). Elk zevende jaar werd op dit feest de wet voorgelezen (Deuteronomium 31:10-13).",
+ tempel:"Elke ochtend haalde een priester met een gouden kan water uit de bad Siloam en goot het bij het altaar uit (Misjna Soekka 4:9). 's Avonds werden in de vrouwenvoorhof grote gouden kandelaars aangestoken; \u201cer was geen voorhof in Jeruzalem die niet verlicht werd\u201d, en er werd gedanst met fakkels (Misjna Soekka 5:2-4). \u201cWie de vreugde van het waterscheppen niet gezien heeft, heeft nooit vreugde gezien\u201d (Misjna Soekka 5:1). Op de eerste feestdag werd Zacharia 14 gelezen (Babylonische Talmoed, Megilla 31a), dat spreekt over \u201clevende wateren\u201d uit Jeruzalem (Zacharia 14:8) en de volken die het Loofhuttenfeest komen vieren (Zacharia 14:16).",
+ let:"Johannes 7 en 8 spelen op dit feest (Johannes 7:2). Op \u201cden laatsten dag, zijnde de grote dag van het feest\u201d roept Jezus: \u201cZo iemand dorst, die kome tot Mij en drinke\u201d (Johannes 7:37-38), precies bij de dagelijkse waterplenging. Daarna zegt Hij: \u201cIk ben het licht der wereld\u201d (Johannes 8:12), in de tempel waar de grote lichten stonden. Edersheim legt beide verbanden en houdt de \u201cgrote dag\u201d voor de zevende dag; anderen denken aan de achtste dag. Hosea gebruikt het feest als belofte: \u201cIk zal u nog in tenten doen wonen, als in de dagen der samenkomst\u201d (Hosea 12:10).",
+ ot:["Exodus 23:16","Leviticus 23:33-43","Numeri 29:12-38","Deuteronomium 16:13-15","Deuteronomium 31:10-13","1 Koningen 8:2","1 Koningen 8:65-66","Ezra 3:4","Nehemia 8:13-18","Jesaja 12:3","Hosea 12:10","Zacharia 14:8","Zacharia 14:16-19"],
+ nt:["Johannes 7:2-39","Johannes 8:12","Johannes 8:20"],
+ bron:[FEB.ed("xvi","16: The Feast of Tabernacles"),FEB.sef("Mishnah_Sukkah.4.9","Misjna Soekka 4:9, de waterplenging"),FEB.sef("Mishnah_Sukkah.5.1","Misjna Soekka 5:1-4, de vreugde van het waterscheppen en de lichten"),FEB.sef("Megillah.31a","Babylonische Talmoed, Megilla 31a, de lezing uit Zacharia 14")]},
+
+{id:"chanoeka",n:"Chanoeka (feest van de tempelwijding)",h:"חֲנֻכָּה",tr:"chanoeka",m:9,d:25,tot:[10,2],wanneer:"25 Kislev, acht dagen (december)",
+ kern:["Johannes 10:22","En het was het feest der vernieuwing des tempels te Jeruzalem; en het was winter."],
+ wat:"Chanoeka staat niet in de wet van Mozes. Het herdenkt de reiniging en nieuwe inwijding van de tempel in 164 voor Christus, nadat de Syrische koning Antiochus IV Epiphanes de tempel had ontheiligd. Judas de Makkabeeër en zijn broers stelden een feest van acht dagen in, vanaf 25 Kislev (1 Makkabeeën 4:52-59; 2 Makkabeeën 10:5-8).",
+ tempel:"Josephus vertelt dat het feest in zijn tijd \u201cLichten\u201d heette (Joodse Oudheden 12.325). Het bekende verhaal over het ene kruikje olie dat acht dagen brandde, staat pas in de Babylonische Talmoed (Sjabbat 21b), niet in de boeken der Makkabeeën en niet bij Josephus.",
+ let:"Daniël voorzegt de ontheiliging van het heiligdom door deze koning: \u201czij zullen het gedurige offer wegnemen, en een verwoestenden gruwel stellen\u201d (Daniël 11:31; vergelijk 8:9-14). Johannes 10:22 is de enige plaats in de Bijbel die het feest noemt. Opvallend: op het feest van de wijding van de tempel spreekt Jezus over Zichzelf als Degene \u201cDien de Vader geheiligd\u201d heeft (Johannes 10:36).",
+ ot:["Daniël 8:9-14","Daniël 11:31-35"],
+ nt:["Johannes 10:22-39"],
+ bron:[{n:"1 Makkabeeën 4:36-59 en 2 Makkabeeën 10:1-8 (apocriefe boeken)"},{n:"Flavius Josephus, Joodse Oudheden 12.325 (vertaling Whiston, Lexundria)",u:"https://lexundria.com/j_aj/12.325/wst"},FEB.sef("Shabbat.21b","Babylonische Talmoed, Sjabbat 21b"),FEB.ed("xix","19: Post-Mosaic Festivals")]},
+
+{id:"poerim",n:"Poerim (lotenfeest)",h:"פּוּרִים",tr:"poerim",m:12,d:14,tot:[12,15],wanneer:"14 Adar, in ommuurde steden 15 Adar (februari/maart)",
+ kern:["Esther 9:28","Dat deze dagen gedacht zouden worden en onderhouden, in alle en elk geslacht, elk huisgezin, elk landschap en elke stad; en dat deze dagen van Purim niet zouden overtreden worden onder de Joden, en dat de gedachtenis derzelve geen einde nemen zou bij hun zaad."],
+ wat:"Poerim herdenkt de redding van de Joden in het Perzische rijk uit de hand van Haman. De naam komt van pur, het lot dat Haman wierp om de dag van de vernietiging te bepalen (Esther 3:7; 9:24-26). Mordechai en Esther stelden het feest in met maaltijden, geschenken aan elkaar en gaven aan de armen (Esther 9:20-32).",
+ tempel:"Het boek Esther werd op het feest voorgelezen, in dorpen en open steden op 14 Adar, in steden die al sinds Jozua ommuurd waren op 15 Adar (Misjna Megilla 1:1). In 2 Makkabeeën 15:36 heet de dag \u201cde dag van Mordechai\u201d.",
+ let:"Het Nieuwe Testament noemt Poerim niet bij naam. Bij \u201ceen feest der Joden\u201d in Johannes 5:1 denkt Edersheim aan Poerim, omdat het tussen Johannes 4:35 (winter) en Pesach (Johannes 6:4) valt en Johannes Chanoeka elders wel bij naam noemt. Anderen denken aan Pesach of Loofhutten; zeker is het niet. Het boek Esther noemt de naam van God niet, maar laat Zijn zorg voor Zijn volk zien in de gang van de gebeurtenissen.",
+ ot:["Esther 3:7","Esther 9:17-32"],
+ nt:["Johannes 5:1"],
+ bron:[FEB.sef("Mishnah_Megillah.1.1","Misjna Megilla 1:1, de dagen van de lezing"),FEB.ed("xix","19: Post-Mosaic Festivals"),{n:"2 Makkabeeën 15:36 (apocrief boek)"}]},
+];
+// Hoofdstukken op de site die een feest noemen: BK-hoofdstuk -> [feest-id]
+const FECH={};{const nm={};for(const k in BKS)nm[BKS[k].n]=k;const re=/^(.+?) (\d+)/;
+ for(const f of FEEST)for(const r of [...f.ot,...f.nt]){const m=re.exec(r);const bk=m&&nm[m[1]];if(!bk)continue;const k=bk+"-"+m[2];(FECH[k]=FECH[k]||[]).includes(f.id)||FECH[k].push(f.id)}}
+function feRef(r){const m=/^(.+?) (\d+)(:.*)?$/.exec(r);const bk=m&&BYNAME[m[1]];return bk&&+m[2]<=BKS[bk].ch?`<a href="#${bk}-${m[2]}" data-fego="1">${esc(r).replace(/ /g,"&nbsp;")}</a>`:esc(r).replace(/ /g,"&nbsp;")}
+function feBar(){const x=(m,d)=>((m-1)+(d-1)/30)/12*100;
+ return `<div class="febar" aria-hidden="true">${FEM.map((_,i)=>`<i class="fem${i%2?" alt":""}" style="left:${i/12*100}%;width:${100/12}%"></i>`).join("")}${FEEST.filter(f=>f.m).map(f=>{const l=x(f.m,f.d),w=f.tot?Math.max(x(...f.tot)+100/360-l,.9):.9;return `<a href="#fe-${f.id}" class="fek${f.pel?" pel":""}" style="left:${l}%;width:${w}%" title="${esc(f.n)}"></a>`}).join("")}</div>
+ <div class="feax">${FEM.map((m,i)=>`<span style="left:${(i+.5)/12*100}%">${m}<small>${FEMG[i]}</small></span>`).join("")}</div>
+ ${feCal()}
+ <p class="vs fecap"><span class="fek pel" style="position:static;display:inline-block;width:14px"></span> pelgrimsfeest &nbsp; <span class="fek" style="position:static;display:inline-block;width:14px"></span> ander feest</p>`}
+function feCal(){const by={};for(const f of FEEST.filter(f=>f.m))(by[f.m]=by[f.m]||[]).push(f);
+ return `<table class="stack mt fecal"><thead><tr><th>Maand</th><th>Feesten</th></tr></thead><tbody>${Object.keys(by).map(m=>`<tr><td>${FEM[m-1]} <small>(${FEMG[m-1]})</small></td><td>${by[m].map(f=>`<a href="#fe-${f.id}">${esc(f.n.replace(/ \(.*/,""))}</a> <small>${f.d}${f.tot?"\u2013"+(f.tot[0]!==f.m?f.tot[1]+" "+FEM[f.tot[0]-1]:f.tot[1]):""}</small>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`}
+function feHTML(){return `<div class="intro"><div class="rd"><small>De feesten van Israël</small><p>${esc(FEINTRO.lees)}</p></div><p class="fep">${esc(FEINTRO.let)}</p>${feBron(FEINTRO.bron)}</div>
+ ${feBar()}
+ <nav class="fenav">${FEEST.map(f=>`<a href="#fe-${f.id}">${esc(f.n.replace(/ \(.*/,""))}</a>`).join("")}</nav>
+ ${FEEST.map(f=>`<article class="fe" id="fe-${f.id}"><h3>${esc(f.n)} <span lang="he" dir="rtl">${f.h}</span></h3>
+  <p class="fewh">${esc(f.tr)} · ${esc(f.wanneer)}${f.pel?" · pelgrimsfeest":""}</p>
+  <div class="sq"><cite>${feRef(f.kern[0])} · Statenvertaling</cite><p>${esc(f.kern[1])}</p></div>
+  <h4>Wat het feest is</h4><p>${esc(f.wat)}</p>
+  <h4>Hoe het gevierd werd</h4><p>${esc(f.tempel)}</p>
+  <h4>Waar je op let bij het lezen</h4><p>${esc(f.let)}</p>
+  <h4>Bijbelplaatsen</h4><p class="ferefs"><b>Oude Testament:</b> ${f.ot.map(feRef).join(", ")}</p>${f.nt.length?`<p class="ferefs"><b>Nieuwe Testament:</b> ${f.nt.map(feRef).join(", ")}</p>`:`<p class="ferefs"><b>Nieuwe Testament:</b> niet bij naam genoemd</p>`}
+  ${feBron(f.bron)}</article>`).join("")}
+ <p class="vs">Onderstreepte bijbelplaatsen staan al op deze site en openen het hoofdstuk. Citaten uit de Statenvertaling; uitleg in eigen woorden met de bron erbij.</p>`}
+function feBron(b){return `<details class="febr"><summary>Bronnen</summary><ul class="tls">${b.map(s=>`<li>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}</li>`).join("")}</ul></details>`}
+function feChip(){const ids=FECH[BK+"-"+CH]||[];return ids.length?`<p class="fechip sans">Feest in dit hoofdstuk: ${ids.map(i=>{const f=FEEST.find(x=>x.id===i);return `<a href="#fe-${i}" data-fe="${i}">${esc(f.n.replace(/ \(.*/,""))}</a>`}).join(", ")}</p>`:""}
+function openFe(id){$("#fe").classList.add("on");$("#feBody").innerHTML||($("#feBody").innerHTML=feHTML());const el=id&&document.getElementById("fe-"+id);$("#feBody").scrollTop=0;if(el)el.scrollIntoView();$("#feClose").focus({preventScroll:true})}
+function closeFe(){$("#fe").classList.remove("on");if(/^#fe/.test(location.hash))history.replaceState(null,"",`#${BK}-${CH}`)}
+
 const secFor=v=>(C.uitleg||[]).find(s=>v>=s.vs[0]&&v<=s.vs[1]);
 
 /* ---------- hoofdstuk laden ---------- */
@@ -442,7 +599,7 @@ async function load(ch,keepScroll,bk){
   const P=C.pars,vs=C.verses;
   $("#text").innerHTML=(DOT2?'<p class="legend sans"><span><i class="dj"></i> = Joodse achtergrond</span><span><i class="dh"></i> = Historische context</span></p>':"")+P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${!DOT2&&notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}">${DOT2?dots(x.v):""}<sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:TRN==="HSV"&&x.hsv?x.hsv:x.sv)}</span>`).join(" ")+`</p>`}).join("");
   $("#chnav").innerHTML=`<button data-ch="${ch-1}" ${ch<=1?"disabled":""}>‹ ${Bn()} ${ch>1?ch-1:""}</button><button data-ch="${ch+1}" ${ch>=BKS[BK].ch?"disabled":""}>${Bn()} ${ch<BKS[BK].ch?ch+1:""} ›</button>`;
-  $("#tl").innerHTML=tlHTML();
+  $("#tl").innerHTML=tlHTML();$("#fec").innerHTML=feChip();
   tnote();if(!keepScroll)scrollTo(0,0);
 }
 function tnote(){
@@ -592,12 +749,15 @@ $("#text").addEventListener("keydown",e=>{const v=e.target.closest(".v");if(v&&(
 $("#chnav").addEventListener("click",e=>{const b=e.target.closest("button[data-ch]");if(b)load(+b.dataset.ch)});
 $("#scrim").addEventListener("click",()=>closeSheet());$("#close").addEventListener("click",()=>closeSheet());
 $("#prev").addEventListener("click",()=>step(-1));$("#next").addEventListener("click",()=>step(1));
-$("#book").addEventListener("click",openPick);$("#pickClose").addEventListener("click",closePick);$("#pickBack").addEventListener("click",pickBooks);
+$("#book").addEventListener("click",openPick);
+$("#feBtn").addEventListener("click",()=>openFe());$("#feClose").addEventListener("click",closeFe);
+$("#fec").addEventListener("click",e=>{const a=e.target.closest("a[data-fe]");if(a){e.preventDefault();openFe(a.dataset.fe)}});
+$("#feBody").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const h=a.getAttribute("href")||"";if(h.startsWith("#fe-")){e.preventDefault();const el=document.getElementById(h.slice(1));if(el)el.scrollIntoView({behavior:"smooth"})}else if(a.dataset.fego){closeFe()}});$("#pickClose").addEventListener("click",closePick);$("#pickBack").addEventListener("click",pickBooks);
 $("#pickBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.book)pickChapters(b.dataset.book);if(b.dataset.pch){closePick();load(+b.dataset.pch,false,PB)}});
 $("#trans").addEventListener("click",e=>{e.stopPropagation();$("#tmenu").classList.toggle("on")});
 $("#tmenu").addEventListener("click",e=>{const b=e.target.closest("button[data-tr]");if(!b)return;TRN=b.dataset.tr;store.set("bst-tr",TRN);$("#tmenu").classList.remove("on");load(CH,true)});
 document.addEventListener("click",e=>{if(!e.target.closest("#tmenu"))$("#tmenu").classList.remove("on")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#pick").classList.contains("on"))return closePick();$("#tmenu").classList.remove("on")}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#fe").classList.contains("on"))return closeFe();if($("#pick").classList.contains("on"))return closePick();$("#tmenu").classList.remove("on")}
   if(!$("#sheet").classList.contains("on"))return;if(e.key==="Escape")closeSheet();if(e.key==="ArrowLeft"&&!e.target.closest(".tog"))step(-1);if(e.key==="ArrowRight"&&!e.target.closest(".tog"))step(1)});
 $("#sbody").addEventListener("click",e=>{
   const b=e.target.closest("button,[data-i]");if(!b)return;
@@ -613,9 +773,9 @@ $("#sbody").addEventListener("click",e=>{
      :`<b lang="grc">${esc(w[0].replace(/[,.;·’:]/g,""))}</b> · woordenboekvorm <b lang="grc">${esc(w[1])}</b>${w[3]?" · letterlijk: "+esc(g(w[3])):""} · <a href="https://www.stepbible.org/?q=version=SBLG|reference=${BKS[BK].o}.${CH}.${cur}">woordstudie in STEP</a>`}
 });
 const fromHash=()=>{const m=/^#([a-z]+)-(\d+)$/.exec(location.hash);if(m&&OLDBK[m[1]])m[1]=OLDBK[m[1]];if(m&&BKS[m[1]]){BK=m[1];store.set("bst-bk",BK)}const c=m&&BKS[m[1]]?+m[2]:+store.get("bst-ch","9");return c>=1&&c<=BKS[BK].ch?c:1};
-addEventListener("hashchange",()=>{const b=BK,c=fromHash();if(c!==CH||b!==BK)load(c)});
+addEventListener("hashchange",()=>{if(/^#fe/.test(location.hash))return openFe(location.hash.startsWith("#fe-")?location.hash.slice(4):null);const b=BK,c=fromHash();if(c!==CH||b!==BK)load(c)});
 const _load=load;
-load(fromHash());
+{const h0=location.hash;load(fromHash());if(/^#fe/.test(h0))openFe(h0.startsWith("#fe-")?h0.slice(4):null)}
 new MutationObserver(()=>store.set("bst-ch",String(CH))).observe($("#h1"),{childList:true});
 }
 </script>
