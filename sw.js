@@ -3,8 +3,8 @@
 // - Hoofdstukken die je via "Offline lezen" downloadt staan in de cache "bst-data" en worden
 //   direct uit de cache getoond; online wordt op de achtergrond de nieuwste versie opgehaald.
 // - Hoofdstukken die je gewoon leest worden ook bewaard (cache "bst-recent"), zodat je die offline terugvindt.
-const SHELL="bst-shell-v2",DATA="bst-data",RECENT="bst-recent",FONTS="bst-fonts";
-const SHELL_FILES=["./","offline.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","data/books.json"];
+const SHELL="bst-shell-v3",DATA="bst-data",MODEL="bst-zoekmodel",RECENT="bst-recent",FONTS="bst-fonts";
+const SHELL_FILES=["./","offline.js","zoek.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","data/books.json"];
 
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()));
@@ -49,6 +49,16 @@ async function dataRequest(e){
   }
 }
 
+// Zoeken op omschrijving: de bibliotheek (vaste versie op jsDelivr) verandert niet; eerst uit de cache.
+async function vendorRequest(req){
+  const c=await caches.open(MODEL);
+  const hit=await c.match(req,{ignoreSearch:true});
+  if(hit)return hit;
+  const r=await fetch(req);
+  if(r.ok)c.put(req,r.clone());
+  return r;
+}
+
 async function fontRequest(req){
   const c=await caches.open(FONTS);
   const hit=await c.match(req);
@@ -62,6 +72,7 @@ self.addEventListener("fetch",e=>{
   if(req.method!=="GET")return;
   const url=new URL(req.url);
   if(url.origin==="https://fonts.googleapis.com"||url.origin==="https://fonts.gstatic.com"){e.respondWith(fontRequest(req));return}
+  if(url.origin==="https://cdn.jsdelivr.net"&&/^\/npm\/(@huggingface\/transformers|onnxruntime-web)@/.test(url.pathname)){e.respondWith(vendorRequest(req));return}
   if(url.origin!==self.location.origin)return;
   const scope=new URL(self.registration.scope);
   if(!url.pathname.toLowerCase().startsWith(scope.pathname.toLowerCase()))return;
