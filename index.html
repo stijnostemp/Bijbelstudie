@@ -150,13 +150,7 @@ details.jn .in{padding:0 16px 14px}
 .note2 a{color:inherit;font-weight:600}
 .loading{color:var(--soft);text-align:center;padding:40px 0}
 .miss{color:var(--soft);font-style:italic}
-.tl{margin:-14px 0 24px;font-size:13px;line-height:1.35;text-align:center}
-.tlbtn{display:inline-flex;align-items:center;gap:8px;list-style:none;cursor:pointer;background:var(--chip);border-radius:999px;padding:8px 16px;min-height:40px;box-sizing:border-box;font-size:14px;font-weight:600;color:var(--ink)}
-.tlbtn::-webkit-details-marker{display:none}.tlbtn span{font-weight:400;color:var(--soft)}
-.tlic{width:16px;height:16px;border-radius:50%;border:2px solid var(--acc);box-sizing:border-box;position:relative}.tlic::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:5px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc)}
-.tlchev{width:7px;height:7px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
-.tl[open]>.tlbtn{background:var(--accbg)}.tl[open]>.tlbtn .tlchev{transform:rotate(-135deg) translate(-2px,-2px)}
-.tlin{margin-top:22px;text-align:left}
+.tl{margin:-14px 0 28px;font-size:13px;line-height:1.35}
 .tlcap{text-align:center;margin-bottom:26px}.tlcap span{color:var(--soft)}
 .tlbar{position:relative;height:14px;margin:0 6px}
 .tlbar i{position:absolute;top:0;height:100%;display:block}
@@ -334,7 +328,7 @@ function tlHTML(){
  const list=TLEV.map((e,i)=>`<li${i===near?' class="near"':""}><b>${e[0]===null?"Geen jaartal":"ca. "+tlY(e[0])}</b> ${esc(e[1])}${e[2]?` <small>(${esc(e[2])})</small>`:""}</li>`).join("");
  const src=k=>{const s=TLB[k];return `<li>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}</li>`};
  const srcs=[...new Set([...(N?N[N.length-1]:[]),"merrill","thiele","hoehner","iren"])];
- return `<details class="tl sans" id="tlw"${store.get("bst-tl","0")==="1"?" open":""}><summary class="tlbtn"><span class="tlic" aria-hidden="true"></span>Tijdlijn <span>· ${esc(und?"oergeschiedenis":when)}</span><i class="tlchev" aria-hidden="true"></i></summary><div class="tlin">
+ return `<div class="tl sans" aria-label="Tijdlijn">
   <div class="tlcap"><b>${esc(Bn())} ${CH}</b> · ${esc(c.t)}<br><span>${esc(lab)} · ${esc(era)}</span></div>
   <div class="tlbar">
    <i class="tlpre" style="left:0;width:8%"></i><i class="tlbrk" style="left:8.6%"></i>${bands}<i class="tlbrk" style="left:66.6%"></i>${evs}
@@ -348,7 +342,7 @@ function tlHTML(){
    ${N?N.slice(0,-1).map(p=>`<p>${esc(p)}</p>`).join(""):""}
    <p>De pijl wijst ${c.w?"naar de tijd waarin dit hoofdstuk is geschreven":"naar de tijd waarin dit hoofdstuk zich afspeelt"}. De balk is in drie delen getekend: de oergeschiedenis zonder jaartallen, de tijd van Abraham tot vlak voor Jezus' geboorte, en ingezoomd de tijd van het Nieuwe Testament tot het schrijven van Openbaring. Alle jaartallen zijn bij benadering (ca.).</p>
    <p><b>Bronnen</b></p><ul class="tls">${srcs.map(src).join("")}</ul>
-  </details></div></details>`;
+  </details></div>`;
 }
 
 const secFor=v=>(C.uitleg||[]).find(s=>v>=s.vs[0]&&v<=s.vs[1]);
@@ -369,7 +363,6 @@ async function load(ch,keepScroll,bk){
   $("#text").innerHTML=(DOT2?'<p class="legend sans"><span><i class="dj"></i> = Joodse achtergrond</span><span><i class="dh"></i> = Historische context</span></p>':"")+P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${!DOT2&&notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}">${DOT2?dots(x.v):""}<sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:TRN==="HSV"&&x.hsv?x.hsv:x.sv)}</span>`).join(" ")+`</p>`}).join("");
   $("#chnav").innerHTML=`<button data-ch="${ch-1}" ${ch<=1?"disabled":""}>‹ ${Bn()} ${ch>1?ch-1:""}</button><button data-ch="${ch+1}" ${ch>=BKS[BK].ch?"disabled":""}>${Bn()} ${ch<BKS[BK].ch?ch+1:""} ›</button>`;
   $("#tl").innerHTML=tlHTML();
-  {const w=$("#tlw");if(w)w.addEventListener("toggle",()=>store.set("bst-tl",w.open?"1":"0"))}
   tnote();if(!keepScroll)scrollTo(0,0);
 }
 function tnote(){
