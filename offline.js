@@ -2,8 +2,8 @@
 (()=>{
 const SUP="serviceWorker" in navigator&&"caches" in window;
 const DATA="bst-data",FONTS="bst-fonts";
-const NAMES={genesis:"Genesis",exodus:"Exodus",psalmen:"Psalmen",daniel:"Daniël",hosea:"Hosea",jona:"Jona",mattheus:"Mattheüs",marcus:"Marcus",lucas:"Lukas",johannes:"Johannes",handelingen:"Handelingen",romeinen:"Romeinen"};
-const ORDER=["genesis","exodus","leviticus","numeri","deuteronomium","jozua","richteren","ruth","psalmen","spreuken","prediker","jesaja","jeremia","ezechiel","daniel","hosea","joel","amos","jona","micha","mattheus","marcus","lucas","johannes","handelingen","romeinen"];
+const NAMES={genesis:"Genesis",exodus:"Exodus",psalmen:"Psalmen",daniel:"Daniël",hosea:"Hosea",jona:"Jona",mattheus:"Mattheüs",marcus:"Marcus",lukas:"Lukas",johannes:"Johannes",handelingen:"Handelingen",romeinen:"Romeinen"};
+const ORDER=["genesis","exodus","leviticus","numeri","deuteronomium","jozua","richteren","ruth","psalmen","spreuken","prediker","jesaja","jeremia","ezechiel","daniel","hosea","joel","amos","jona","micha","mattheus","marcus","lukas","johannes","handelingen","romeinen"];
 const nm=k=>NAMES[k]||k.charAt(0).toUpperCase()+k.slice(1);
 const pad=n=>String(n).padStart(2,"0");
 const mb=b=>(b/1048576).toFixed(b<1048576*10?1:0).replace(".",",")+" MB";
@@ -66,7 +66,25 @@ document.head.appendChild(css);
 
 const ICON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>`;
 
+const RENAMED={lucas:"lukas"};
+// Boeken die een nieuwe sleutel kregen (lucas -> lukas): gedownloade hoofdstukken omzetten naar de nieuwe bestandsnamen.
+async function migrate(){
+  if(!SUP)return;
+  try{
+    const c=await caches.open(DATA);
+    for(const r of await c.keys()){
+      const u=new URL(r.url);const m=/^(.*\/)(xref-)?([a-z]+)(-\d+\.json)$/.exec(u.pathname);
+      if(!m||!RENAMED[m[3]])continue;
+      const nu=new URL(m[1]+(m[2]||"")+RENAMED[m[3]]+m[4],u).href;
+      try{
+        if(!(await c.match(nu))){const res=await fetch(nu,{cache:"no-cache"});if(!res.ok)continue;await c.put(nu,res)}
+        await c.delete(r);
+      }catch(e){}
+    }
+  }catch(e){}
+}
 function init(){
+  migrate();
   watchText();
   const head=document.querySelector(".top .in");if(!head)return;
   const btn=document.createElement("button");btn.id="offBtn";btn.className="sans";btn.type="button";
