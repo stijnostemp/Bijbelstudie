@@ -36,7 +36,7 @@ pc:`<ol>
 <li><b>Wil je hem als losse app?</b> In Chrome of Edge kun je op het installeer-icoon in de adresbalk klikken (of in het menu <i>App installeren</i> kiezen). Dat is niet nodig voor offline lezen.</li>
 </ol>
 <p><b>Let op:</b> downloads horen bij de browser waarin je ze maakt. Wis je de browsegegevens, dan zijn ze weg.</p>`};
-const files=(k,b)=>{const a=[];for(let c=1;c<=b.ch;c++)a.push(`data/${k}-${pad(c)}.json`,`data/xref-${k}-${pad(c)}.json`);return a};
+const files=(k,b)=>{const a=[];for(let c=1;c<=b.ch;c++)a.push(`data/${k}-${pad(c)}.json`,`data/xref-${k}-${pad(c)}.json`);for(const c of b.cit||[])a.push(`data/cit-${k}-${pad(c)}.json`);return a};
 
 // ---- stijl en knop ----
 const css=document.createElement("style");
@@ -180,7 +180,7 @@ async function download(list){
   async function worker(){
     while(queue.length&&!stop){
       const f=queue.shift();
-      try{const r=await fetch(f,{cache:"no-cache"});if(r.ok)await c.put(abs(f),r);else if(!f.includes("/xref-"))fail++}
+      try{const r=await fetch(f,{cache:"no-cache"});if(r.ok)await c.put(abs(f),r);else if(!f.includes("/xref-")&&!f.includes("/cit-"))fail++}
       catch(e){fail++;if(e&&e.name==="QuotaExceededError"){stop=true}}
       n++;tick();
     }
