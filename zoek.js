@@ -134,17 +134,34 @@ async function sem(q){
   if(q!==Q.value.trim())return;
   const nV=IX.V.length,n=SC.length,bf=BK.value===""?-1:+BK.value,s=new Float32Array(n);
   for(let i=0;i<n;i++){let d=0;const o=i*DIM;for(let k=0;k<DIM;k++)d+=e[k]*VEC[o+k];s[i]=d*SC[i]}
-  const ord=[...s.keys()].filter(i=>bf<0||(i<nV?IX.V[i][0]:IX.N[i-nV][0])===bf).sort((a,b)=>s[b]-s[a]);
-  // verzen: elk resultaat staat voor een vers met zijn buren; overlappende stukken samenvoegen
-  const P=[];for(const i of ord){if(i>=nV)continue;const v=IX.V[i];let a=Math.max(1,v[2]-1),b=v[2]+1;
-    const lastV=(()=>{let j=i;while(IX.V[j+1]&&IX.V[j+1][0]===v[0]&&IX.V[j+1][1]===v[1])j++;return IX.V[j][2]})();b=Math.min(b,lastV);
-    const o=P.find(p=>p.bk===v[0]&&p.ch===v[1]&&!(b<p.a-1||a>p.b+1));if(o){o.a=Math.min(o.a,a);o.b=Math.max(o.b,b)}else P.push({bk:v[0],ch:v[1],a,b,c:v[2],s:s[i]});if(P.length>=12)break}
-  const NS=[],seen=new Set();for(const i of ord){if(i<nV)continue;const x=IX.N[i-nV],k=[x[0],x[1],x[2],x[4],x[5]||i].join("|");if(seen.has(k))continue;seen.add(k);NS.push(i-nV);if(NS.length>=12)break}
+  // Relevantie: alleen wat duidelijk boven het gewone niveau van deze zoekvraag uitkomt (beste 0,1%).
+  // Treffers in hetzelfde stuk tekst worden samengevoegd; een passage waar verzen én toelichtingen
+  // bij passen, telt zwaarder dan één los vers. Toon alleen passages die in de buurt van de beste komen.
+  const all=[...s.keys()].sort((a,b)=>s[b]-s[a]),T=s[all[Math.floor(n/1000)]];
+  const C=[],lastOf={};
+  const lastV=(bk,ch)=>lastOf[bk+"-"+ch]??(lastOf[bk+"-"+ch]=Math.max(...IX.V.filter(x=>x[0]===bk&&x[1]===ch).map(x=>x[2])));
+  for(const i of all.slice(0,400)){const x=s[i]-T;if(x<=0)break;
+    let bk,ch,a,z,note=null,hv=null;
+    if(i<nV){const v=IX.V[i];[bk,ch]=v;a=v[2]-1;z=v[2]+1;hv=v[2]}else{const m=IX.N[i-nV];[bk,ch,a,z]=m;note=i-nV}
+    if(bf>=0&&bk!==bf)continue;
+    let c=a?C.find(c=>c.bk===bk&&c.ch===ch&&c.a&&a<=c.z+3&&z>=c.a-3):null;
+    if(!c){c={bk,ch,a,z,best:x,sum:0,notes:[],hv:[],top:i};C.push(c)}else{c.sum+=x;c.a=Math.min(c.a,a);c.z=Math.max(c.z,z)}
+    if(note!=null){const k=[IX.N[note][4],IX.N[note][5]||note].join("|");if(!c.notes.some(j=>[IX.N[j][4],IX.N[j][5]||j].join("|")===k))c.notes.push(note)}else c.hv.push(hv);
+  }
+  for(const c of C)c.sc=c.best+.5*Math.min(c.sum,3*c.best);
+  C.sort((a,b)=>b.sc-a.sc);
+  const weak=!C.length||C[0].sc<.02,keep=weak?C.slice(0,3):C.filter(c=>c.sc>=.35*C[0].sc).slice(0,8);
   const vt=x=>TR()&&x[4]?x[4]:x[3];
-  const vtext=p=>IX.V.filter(x=>x[0]===p.bk&&x[1]===p.ch&&x[2]>=p.a&&x[2]<=p.b).map(x=>`<sup>${x[2]}</sup> ${esc(vt(x))}`).join(" ");
-  R.innerHTML=`<p class="zm">De beste ${P.length} passages en ${NS.length} toelichtingen bij je omschrijving, de best passende bovenaan. Zoeken op omschrijving is een hulpmiddel: lees altijd de tekst zelf na.</p>`+
-    `<h3>Bijbeltekst</h3>`+P.map(p=>`<button class="zi" data-g="${p.bk},${p.ch},${p.c}"><span class="zl">${esc(ref(p.bk,p.ch,p.a,p.b))}</span>${vtext(p)}</button>`).join("")+
-    `<h3>Toelichting</h3>`+NS.map(i=>noteHtml(i,null)).join("");
+  const vtext=(c)=>{const L=lastV(c.bk,c.ch);let a=Math.max(1,Math.min(...c.hv)-1),z=Math.min(L,Math.max(...c.hv)+1);
+    if(z-a>5){const m=c.top<nV?IX.V[c.top][2]:c.hv[0];a=Math.max(1,m-2);z=Math.min(L,a+5)}
+    return {a,z,h:IX.V.filter(x=>x[0]===c.bk&&x[1]===c.ch&&x[2]>=a&&x[2]<=z).map(x=>`<sup>${x[2]}</sup> ${esc(vt(x))}`).join(" ")}};
+  const card=c=>{
+    const tags=c.notes.slice(0,3).map(j=>{const m=IX.N[j];return `<small>${LAYER[m[4]][1]}${m[5]?": "+esc(m[5]):""}</small>`}).join("<br>");
+    if(c.hv.length){const t=vtext(c);return `<button class="zi" data-g="${c.bk},${c.ch},${t.a}"><span class="zl">${esc(ref(c.bk,c.ch,t.a,t.z))}</span>${t.h}${tags?`<span class="zl" style="margin-top:6px">${tags}</span>`:""}</button>`}
+    const m=IX.N[c.notes[0]];return noteHtml(c.notes[0],null)};
+  R.innerHTML=(weak?`<p class="zm">Geen duidelijke treffer. Hieronder staan de passages die er het meest op lijken, maar ze passen misschien niet. Probeer een andere omschrijving, of zoek <button class="zmore" data-m2="w">op woorden</button></p>`
+      :`<p class="zm">${keep.length===1?"Eén passage past":`${keep.length} passages passen`} duidelijk bij je omschrijving, de best passende bovenaan. Zoeken op omschrijving is een hulpmiddel: lees altijd de tekst zelf na.</p>`)+
+    keep.map(card).join("");
 }
 
 /* ---------- uitvoeren ---------- */
