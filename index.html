@@ -304,8 +304,8 @@ function tlPsalm(ch){
 }
 function tlCur(){
  if(BK==="psalmen"){const p=tlPsalm(CH);return{a:p[0],b:p[1],t:p[2],w:1}}
- const r=(TLD[BK]||[]).find(r=>CH>=r[0]&&CH<=r[1]);if(!r)return null;
- return{a:r[2],b:r[3],t:r[4],w:!!TLW[BK],g:r[2]===null?(CH-1)/10:0};
+ const L=TLD[BK]||TLD[Bn()]||[];const r=L.find(r=>CH>=r[0]&&CH<=r[1])||L[L.length-1];if(!r)return null;
+ return{a:r[2],b:r[3],t:r[4],w:!!(TLW[BK]||r[5]),g:r[2]===null?(CH-1)/10:0};
 }
 // Schaal in drie delen: oergeschiedenis (0-8%), 2200 tot 10 v.Chr. (11-66%), 10 v.Chr. tot 100 n.Chr. (69-100%: ingezoomd)
 const tlX=y=>y<=-10?11+55*(y+2200)/2190:69+31*(y+10)/110;
@@ -315,7 +315,7 @@ function tlHTML(){
  const c=tlCur();if(!c)return"";
  const und=c.a===null;const m=und?null:(c.a+c.b)/2;
  const x0=und?1+7*c.g:tlX(c.a),x1=und?x0:tlX(c.b),xm=(x0+x1)/2;
- const era=und?"Oergeschiedenis":(TLERA.find(e=>m>=e[0]&&m<e[1])||TLERA[TLERA.length-1])[2];
+ const era=und?"Oergeschiedenis":c.b-c.a>400?"meerdere tijdperken":(TLERA.find(e=>m>=e[0]&&m<e[1])||TLERA[TLERA.length-1])[2];
  const bands=TLERA.map((e,i)=>{const a=tlX(Math.max(e[0],-2200)),b=e[1]>-10&&e[0]<-10?66:tlX(e[1]);
    const parts=e[0]<-10&&e[1]>-10?[[a,66],[69,tlX(e[1])]]:[[a,b]];
    return parts.map(([p,q])=>`<i class="tlb tlc${i%3}" style="left:${p}%;width:${q-p}%" title="${esc(e[2])}"></i>`).join("")}).join("");
@@ -323,7 +323,7 @@ function tlHTML(){
  const evs=TLEV.filter(e=>e[0]!==null).map(e=>`<i class="tle" style="left:${tlX(e[0])}%" title="${esc(tlY(e[0])+": "+e[1])}"></i>`).join("");
  const when=und?"geen jaartal":tlR(c.a,c.b);
  const lab=`${c.w?"Geschreven":"Speelt"} ${und?"aan het begin van de geschiedenis":when}`;
- const nk=TLNK[BK]||BK,N=TLNOTE[nk];
+ const nk=TLNK[BK]||TLNK[Bn()]||BK,N=TLNOTE[nk];
  let near=-1;if(!und){let d=1e9;TLEV.forEach((e,i)=>{if(e[0]!==null&&Math.abs(e[0]-m)<d){d=Math.abs(e[0]-m);near=i}})}else near=0;
  const list=TLEV.map((e,i)=>`<li${i===near?' class="near"':""}><b>${e[0]===null?"Geen jaartal":"ca. "+tlY(e[0])}</b> ${esc(e[1])}${e[2]?` <small>(${esc(e[2])})</small>`:""}</li>`).join("");
  const src=k=>{const s=TLB[k];return `<li>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}</li>`};
@@ -344,6 +344,86 @@ function tlHTML(){
    <p><b>Bronnen</b></p><ul class="tls">${srcs.map(src).join("")}</ul>
   </details></div>`;
 }
+
+/* ---------- tijdlijn: jaartallen voor de boeken die nog niet op de site staan (sleutel = Nederlandse boeknaam) ---------- */
+// [vanHfd, totHfd, jaarVan, jaarTot, omschrijving]; zelfde chronologie als tl.js (uittocht ca. 1446 v.Chr., koningen volgens Thiele, NT volgens Hoehner/Riesner)
+Object.assign(TLD,{
+ "Exodus":[[1,1,-1876,-1526,"Israël wordt slaaf in Egypte"],[2,2,-1526,-1447,"Geboorte en vlucht van Mozes"],[3,4,-1447,-1447,"De brandende braambos"],[5,11,-1447,-1446,"De plagen"],[12,15,-1446,-1446,"Pascha en doortocht door de Rode Zee"],[16,18,-1446,-1446,"Op weg naar de Sinaï"],[19,24,-1446,-1446,"De wet bij de Sinaï"],[25,40,-1446,-1445,"De tabernakel"]],
+ "Leviticus":[[1,27,-1445,-1445,"Wetten bij de Sinaï"]],
+ "Numeri":[[1,10,-1445,-1445,"Telling bij de Sinaï"],[11,14,-1445,-1444,"Kades en de verspieders"],[15,19,-1444,-1407,"Veertig jaar in de woestijn"],[20,36,-1407,-1406,"Het laatste jaar, op weg naar Moab"]],
+ "Deuteronomium":[[1,34,-1406,-1406,"Afscheidsredes van Mozes in Moab"]],
+ "Jozua":[[1,12,-1406,-1400,"Intocht en verovering van Kanaän"],[13,22,-1400,-1390,"Verdeling van het land"],[23,24,-1385,-1375,"Afscheid van Jozua"]],
+ "Richteren":[[1,2,-1380,-1370,"Na de dood van Jozua"],[3,3,-1370,-1250,"Otniël, Ehud en Samgar"],[4,5,-1230,-1190,"Debora en Barak"],[6,8,-1170,-1130,"Gideon"],[9,9,-1130,-1125,"Abimelech"],[10,12,-1125,-1080,"Jefta en andere richters"],[13,16,-1090,-1050,"Simson"],[17,21,-1380,-1350,"Micha en Gibea (vroeg in de richterentijd)"]],
+ "Ruth":[[1,4,-1150,-1100,"In de tijd van de richters"]],
+ "1 Samuël":[[1,3,-1105,-1090,"Geboorte en roeping van Samuël"],[4,7,-1090,-1070,"De ark bij de Filistijnen"],[8,12,-1051,-1050,"Saul wordt koning"],[13,15,-1050,-1030,"Sauls ongehoorzaamheid"],[16,17,-1025,-1020,"David gezalfd, Goliath"],[18,27,-1020,-1011,"David op de vlucht voor Saul"],[28,31,-1011,-1011,"Dood van Saul"]],
+ "2 Samuël":[[1,4,-1011,-1004,"David koning in Hebron"],[5,10,-1004,-995,"Jeruzalem, verbond met David"],[11,12,-995,-990,"David en Bathseba"],[13,20,-985,-975,"Absalom"],[21,24,-975,-971,"Laatste jaren van David"]],
+ "1 Koningen":[[1,4,-971,-967,"Salomo wordt koning"],[5,8,-966,-959,"Bouw en inwijding van de tempel"],[9,11,-959,-931,"Salomo's rijkdom en afval"],[12,14,-931,-910,"Het rijk valt uiteen"],[15,16,-910,-874,"Koningen van Juda en Israël"],[17,19,-865,-855,"Elia"],[20,22,-855,-853,"Achab"]],
+ "2 Koningen":[[1,8,-852,-841,"Elisa"],[9,10,-841,-841,"Jehu"],[11,13,-835,-796,"Joas en zijn tijd"],[14,14,-796,-753,"Amazia en Jerobeam II"],[15,16,-753,-715,"Assyrië rukt op"],[17,17,-722,-722,"Val van Samaria"],[18,20,-715,-686,"Hizkia en Sanherib"],[21,23,-686,-609,"Manasse en Josia"],[24,25,-609,-561,"Val van Jeruzalem"]],
+ "1 Kronieken":[[1,9,-2091,-450,"Geslachtsregisters van Adam tot na de ballingschap"],[10,10,-1011,-1011,"Dood van Saul"],[11,12,-1011,-1004,"David wordt koning"],[13,16,-1004,-995,"De ark naar Jeruzalem"],[17,20,-995,-985,"Verbond met David, oorlogen"],[21,29,-975,-971,"Voorbereiding van de tempel"]],
+ "2 Kronieken":[[1,9,-971,-931,"Salomo en de tempel"],[10,12,-931,-913,"Het rijk valt uiteen"],[13,16,-913,-870,"Abia en Asa"],[17,20,-872,-848,"Josafat"],[21,28,-848,-715,"Van Joram tot Achaz"],[29,32,-715,-686,"Hizkia"],[33,33,-697,-640,"Manasse en Amon"],[34,35,-640,-609,"Josia"],[36,36,-609,-538,"Val van Jeruzalem en edict van Kores"]],
+ "Ezra":[[1,2,-538,-538,"Terugkeer onder Kores"],[3,3,-537,-536,"Altaar en fundament"],[4,4,-536,-520,"Tegenwerking"],[5,6,-520,-516,"De tempel herbouwd"],[7,10,-458,-457,"Ezra naar Jeruzalem"]],
+ "Nehemia":[[1,7,-445,-445,"Herbouw van de muur"],[8,10,-445,-445,"Voorlezing van de wet"],[11,12,-445,-433,"Inwijding van de muur"],[13,13,-432,-430,"Nehemia's tweede bezoek"]],
+ "Esther":[[1,1,-483,-483,"Feest van Ahasveros"],[2,2,-479,-478,"Esther wordt koningin"],[3,9,-474,-473,"Hamans plan en Purim"],[10,10,-473,-473,"Mordechai"]],
+ "Job":[[1,42,-2100,-1800,"Tijd van de aartsvaders (schatting)"]],
+ "Spreuken":[[1,24,-970,-931,"Spreuken van Salomo",1],[25,29,-715,-686,"Verzameld onder Hizkia",1],[30,31,-1000,-600,"Agur en Lemuël (onbekend)",1]],
+ "Prediker":[[1,12,-940,-931,"Salomo (traditioneel)",1]],
+ "Hooglied":[[1,8,-970,-950,"Salomo",1]],
+ "Jesaja":[[1,5,-740,-735,"Aanklacht tegen Juda"],[6,6,-740,-740,"Roeping in het sterfjaar van Uzzia"],[7,12,-735,-732,"Achaz en de Immanuël-belofte"],[13,35,-725,-701,"Profetieën over de volken"],[36,39,-701,-701,"Sanherib en Hizkia"],[40,66,-700,-681,"Troost voor Israël"]],
+ "Jeremia":[[1,6,-627,-609,"Roeping, onder Josia"],[7,20,-609,-598,"Onder Jojakim"],[21,24,-597,-588,"Onder Zedekia"],[25,26,-609,-605,"Zeventig jaar ballingschap"],[27,29,-594,-593,"Het juk van Babel, brief aan de ballingen"],[30,33,-588,-587,"Het nieuwe verbond"],[34,38,-588,-586,"Belegering van Jeruzalem"],[39,44,-586,-580,"Na de val van Jeruzalem"],[45,45,-605,-605,"Woord voor Baruch"],[46,51,-605,-594,"Profetieën over de volken"],[52,52,-586,-561,"Val van Jeruzalem"]],
+ "Klaagliederen":[[1,5,-586,-586,"Na de verwoesting van Jeruzalem",1]],
+ "Ezechiël":[[1,3,-593,-593,"Roeping bij de Kebar"],[4,24,-593,-588,"Oordeel over Jeruzalem"],[25,32,-587,-585,"Profetieën over de volken"],[33,39,-585,-585,"Nieuw hart, dorre beenderen"],[40,48,-573,-573,"Visioen van de nieuwe tempel"]],
+ "Joël":[[1,3,-835,-796,"Onder koning Joas (vroege datering)"]],
+ "Amos":[[1,9,-760,-755,"Onder Jerobeam II"]],
+ "Obadja":[[1,1,-586,-580,"Na de val van Jeruzalem"]],
+ "Micha":[[1,7,-735,-700,"Onder Jotham, Achaz en Hizkia"]],
+ "Nahum":[[1,3,-663,-612,"Vóór de val van Ninevé"]],
+ "Habakuk":[[1,3,-609,-605,"Vlak vóór de komst van Babel"]],
+ "Sefanja":[[1,3,-640,-621,"Onder Josia"]],
+ "Haggaï":[[1,2,-520,-520,"Oproep tot herbouw van de tempel"]],
+ "Zacharia":[[1,8,-520,-518,"Nachtgezichten"],[9,14,-500,-470,"Latere profetieën"]],
+ "Maleachi":[[1,4,-433,-420,"Na Nehemia"]],
+ "1 Korinthe":[[1,16,55,55,"Geschreven in Efeze",1]],
+ "2 Korinthe":[[1,13,56,56,"Geschreven in Macedonië",1]],
+ "Galaten":[[1,6,48,49,"Geschreven na de eerste reis",1]],
+ "Efeze":[[1,6,60,62,"Geschreven in gevangenschap in Rome",1]],
+ "Filippenzen":[[1,4,61,62,"Geschreven in gevangenschap in Rome",1]],
+ "Kolossenzen":[[1,4,60,62,"Geschreven in gevangenschap in Rome",1]],
+ "1 Thessalonicenzen":[[1,5,50,51,"Geschreven in Korinthe",1]],
+ "2 Thessalonicenzen":[[1,3,51,51,"Geschreven in Korinthe",1]],
+ "1 Timotheüs":[[1,6,62,64,"Geschreven na de vrijlating",1]],
+ "2 Timotheüs":[[1,4,66,67,"Paulus' laatste brief, uit Rome",1]],
+ "Titus":[[1,3,62,64,"Geschreven na de vrijlating",1]],
+ "Filemon":[[1,1,60,62,"Geschreven in gevangenschap in Rome",1]],
+ "Hebreeën":[[1,13,64,68,"Geschreven vóór de val van de tempel",1]],
+ "Jakobus":[[1,5,45,49,"Geschreven in Jeruzalem",1]],
+ "1 Petrus":[[1,5,62,64,"Geschreven in Rome",1]],
+ "2 Petrus":[[1,3,65,68,"Kort vóór Petrus' dood",1]],
+ "1 Johannes":[[1,5,85,95,"Geschreven in Efeze",1]],
+ "2 Johannes":[[1,1,85,95,"Geschreven in Efeze",1]],
+ "3 Johannes":[[1,1,85,95,"Geschreven in Efeze",1]],
+ "Judas":[[1,1,65,80,"Geschreven door Judas, broer van Jakobus",1]],
+ "Openbaring":[[1,22,95,96,"Visioen op Patmos",1]]
+});
+Object.assign(TLNK,{"Exodus":"genesis","Leviticus":"genesis","Numeri":"genesis","Deuteronomium":"genesis","Jozua":"genesis","Richteren":"richt","Ruth":"richt","1 Samuël":"kon","2 Samuël":"kon","1 Koningen":"kon","2 Koningen":"kon","1 Kronieken":"kon","2 Kronieken":"kon",
+ "Ezra":"perz","Nehemia":"perz","Esther":"perz","Haggaï":"perz","Zacharia":"perz","Maleachi":"perz","Job":"job","Spreuken":"wijs","Prediker":"wijs","Hooglied":"wijs","Jesaja":"jes","Jeremia":"bab","Klaagliederen":"bab","Ezechiël":"bab","Habakuk":"bab","Sefanja":"kon","Nahum":"kon","Amos":"kon","Micha":"kon",
+ "Joël":"joel","Obadja":"obad","1 Korinthe":"brief","2 Korinthe":"brief","Galaten":"gal","Efeze":"brief","Filippenzen":"brief","Kolossenzen":"brief","1 Thessalonicenzen":"brief","2 Thessalonicenzen":"brief","1 Timotheüs":"past","2 Timotheüs":"past","Titus":"past","Filemon":"brief",
+ "Hebreeën":"alg","Jakobus":"alg","1 Petrus":"alg","2 Petrus":"alg","1 Johannes":"alg","2 Johannes":"alg","3 Johannes":"alg","Judas":"alg","Openbaring":"opb"});
+Object.assign(TLNOTE,{
+ richt:["De richterentijd loopt van ca. 1380 tot 1050 v.Chr. De jaartallen per richter zijn schattingen: sommige richters regeerden waarschijnlijk tegelijk in verschillende delen van het land, en de laatste hoofdstukken (17 tot 21) spelen vroeg in die periode. Bij een late datering van de uittocht (ca. 1270 v.Chr.) is de hele periode korter.",["merrill","kitchen"]],
+ kon:["De jaartallen van de koningen volgen Thiele, die de regeringsjaren in Koningen en Kronieken heeft afgestemd op Assyrische en Babylonische bronnen. Verschillen van een of twee jaar met andere tijdrekeningen komen veel voor.",["thiele","abc5"]],
+ bab:["Deze profeten werkten rond de val van Jeruzalem. De jaartallen staan vast door Babylonische bronnen: Nebukadnezar nam Jeruzalem in 597 v.Chr. in en verwoestte het in 586 v.Chr. (sommigen rekenen 587).",["abc5","thiele"]],
+ perz:["De Perzische tijd begint met het edict van Kores (538 v.Chr.). De jaartallen volgen de regeringsjaren van de Perzische koningen die in de tekst genoemd worden, zoals Darius I (Haggaï en Zacharia, 520 v.Chr.) en Artaxerxes I (Ezra en Nehemia). Sommige geleerden plaatsen Ezra later, in 398 v.Chr.",["merrill"]],
+ job:["Het boek Job noemt geen koning of jaartal. Omdat Job zelf als priester offert, rijk is in vee en zeer oud wordt, plaatst de traditie het verhaal in de tijd van de aartsvaders. Wanneer het boek geschreven is, is onbekend; schattingen lopen van de tijd van Mozes tot na de ballingschap.",["merrill"]],
+ wijs:["De pijl wijst naar de tijd van schrijven. Spreuken 25:1 zegt dat de mannen van Hizkia spreuken van Salomo hebben verzameld. Prediker en Hooglied worden traditioneel aan Salomo toegeschreven; veel moderne geleerden dateren Prediker later.",["thiele"]],
+ jes:["Jesaja profeteerde onder Uzzia, Jotham, Achaz en Hizkia (Jesaja 1:1), ca. 740 tot 681 v.Chr. Hoofdstuk 40 tot 66 spreken over de ballingschap en de terugkeer. De tijdlijn volgt de traditionele opvatting dat Jesaja ook deze hoofdstukken uitsprak; veel kritische geleerden schrijven ze toe aan latere profeten tijdens en na de ballingschap.",["thiele"]],
+ joel:["Joël noemt geen koning. De vroege datering (onder Joas, ca. 835 tot 796 v.Chr.) volgt de plaats van het boek tussen Hosea en Amos; veel geleerden dateren het na de ballingschap, ca. 400 v.Chr.",["merrill"]],
+ obad:["Obadja spreekt over Edom dat zich verheugde toen Jeruzalem werd ingenomen. De meeste uitleggers denken aan de val van 586 v.Chr.; sommigen aan een inval onder koning Joram, ca. 845 v.Chr.",["merrill"]],
+ brief:["De pijl wijst naar het moment van schrijven. De jaartallen van Paulus' brieven volgen uit zijn reizen in Handelingen, met de Gallio-inscriptie in Delphi (51/52 n.Chr.) als vast punt.",["riesner"]],
+ gal:["De pijl wijst naar het moment van schrijven. Wie de brief richt aan de gemeenten in het zuiden van Galatië (bezocht op de eerste reis) dateert hem ca. 48 n.Chr., vóór de apostelvergadering. Wie aan Noord-Galatië denkt, komt op ca. 53 tot 55 n.Chr.",["riesner"]],
+ past:["De pijl wijst naar het moment van schrijven. De brieven aan Timotheüs en Titus passen niet in de reizen van Handelingen. Daarom gaat men meestal uit van een vrijlating van Paulus na Handelingen 28 en een tweede gevangenschap kort vóór zijn dood onder Nero (ca. 67 n.Chr.).",["riesner"]],
+ alg:["De pijl wijst naar het moment van schrijven. Deze brieven noemen zelf geen datum. De jaartallen zijn schattingen op grond van het leven van de schrijver en de vroegste kerkvaders. Hebreeën spreekt over de tempeldienst alsof die nog doorgaat, wat wijst op een datum vóór 70 n.Chr.",["riesner"]],
+ opb:["Irenaeus (ca. 180 n.Chr.) schrijft dat Johannes het visioen zag tegen het einde van de regering van Domitianus, dus ca. 95 n.Chr. Een minderheid van uitleggers dateert Openbaring vóór de val van Jeruzalem, ca. 68 n.Chr.",["iren"]]
+});
 
 const secFor=v=>(C.uitleg||[]).find(s=>v>=s.vs[0]&&v<=s.vs[1]);
 
