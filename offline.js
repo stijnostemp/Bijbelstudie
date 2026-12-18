@@ -2,7 +2,7 @@
 (()=>{
 const SUP="serviceWorker" in navigator&&"caches" in window;
 const DATA="bst-data",FONTS="bst-fonts";
-const NAMES={genesis:"Genesis",exodus:"Exodus",psalmen:"Psalmen",daniel:"Daniël",hosea:"Hosea",jona:"Jona",mattheus:"Mattheüs",marcus:"Marcus",lucas:"Lucas",johannes:"Johannes",handelingen:"Handelingen",romeinen:"Romeinen"};
+const NAMES={genesis:"Genesis",exodus:"Exodus",psalmen:"Psalmen",daniel:"Daniël",hosea:"Hosea",jona:"Jona",mattheus:"Mattheüs",marcus:"Marcus",lucas:"Lukas",johannes:"Johannes",handelingen:"Handelingen",romeinen:"Romeinen"};
 const ORDER=["genesis","exodus","leviticus","numeri","deuteronomium","jozua","richteren","ruth","psalmen","spreuken","prediker","jesaja","jeremia","ezechiel","daniel","hosea","joel","amos","jona","micha","mattheus","marcus","lucas","johannes","handelingen","romeinen"];
 const nm=k=>NAMES[k]||k.charAt(0).toUpperCase()+k.slice(1);
 const pad=n=>String(n).padStart(2,"0");
