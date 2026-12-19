@@ -193,7 +193,7 @@ details.jn .in{padding:0 16px 14px}
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
     <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling van de Statenvertaling in hedendaags Nederlands; nu Genesis, Psalmen, Daniël, Hosea, Jona, Mattheüs, Marcus, Lukas, Johannes, Handelingen en Romeinen</small></button>
-    <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>2010, met toestemming gebruikt; opent bij YouVersion zolang de tekst hier nog niet staat</small></button>
+    <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>2010, met toestemming van de Stichting HSV hier volledig te lezen</small></button>
   </div>
 </div></header>
 
@@ -207,7 +207,7 @@ details.jn .in{padding:0 16px 14px}
   <div id="text"><p class="loading sans">Hoofdstuk laden…</p></div>
   <div class="nav sans" id="chnav"></div>
   <div class="foot sans">
-    Grieks: <a href="https://sblgnt.com/">SBL Greek New Testament</a> (Society of Biblical Literature en Logos Bible Software, CC BY 4.0). Woordgegevens: <a href="https://github.com/morphgnt/sblgnt">MorphGNT</a> (CC BY-SA). Statenvertaling, King James Version en Berean Standard Bible: publiek domein, via <a href="https://github.com/seven1m/open-bibles">open-bibles</a>. Strong's Greek Dictionary: publiek domein, via <a href="https://github.com/openscriptures/strongs">Open Scriptures</a>. Hebreeuws en Aramees: <a href="https://hb.openscriptures.org/">Open Scriptures Hebrew Bible</a> (Westminster Leningrad Codex, publiek domein; woordgegevens CC BY 4.0); Strong's Hebrew Dictionary via <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures</a>. Septuaginta: <a href="https://github.com/eliranwong/LXX-Rahlfs-1935">LXX-Rahlfs-1935</a> (Eliran Wong, CC BY-NC-SA 4.0, naar de CCAT-tekst). De letterlijke woord-voor-woordvertaling en de Nederlandse toelichtingen zijn voor deze tool geschreven; elke toelichting noemt haar bronnen.
+    Grieks: <a href="https://sblgnt.com/">SBL Greek New Testament</a> (Society of Biblical Literature en Logos Bible Software, CC BY 4.0). Woordgegevens: <a href="https://github.com/morphgnt/sblgnt">MorphGNT</a> (CC BY-SA). Herziene Statenvertaling: © 2010 Stichting HSV, met toestemming overgenomen van <a href="https://herzienestatenvertaling.nl/">herzienestatenvertaling.nl</a>. Statenvertaling, King James Version en Berean Standard Bible: publiek domein, via <a href="https://github.com/seven1m/open-bibles">open-bibles</a>. Strong's Greek Dictionary: publiek domein, via <a href="https://github.com/openscriptures/strongs">Open Scriptures</a>. Hebreeuws en Aramees: <a href="https://hb.openscriptures.org/">Open Scriptures Hebrew Bible</a> (Westminster Leningrad Codex, publiek domein; woordgegevens CC BY 4.0); Strong's Hebrew Dictionary via <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures</a>. Septuaginta: <a href="https://github.com/eliranwong/LXX-Rahlfs-1935">LXX-Rahlfs-1935</a> (Eliran Wong, CC BY-NC-SA 4.0, naar de CCAT-tekst). De letterlijke woord-voor-woordvertaling en de Nederlandse toelichtingen zijn voor deze tool geschreven; elke toelichting noemt haar bronnen.
   </div>
 </main>
 
@@ -663,7 +663,7 @@ function tnote(){
 function status(k,v){
   const x=X(v);
   if(k==="grond")return x.w.length?{d:hasGloss(x)?TAAL(x)+", met letterlijke vertaling":TAAL(x)+(OTB()?" en Septuaginta (letterlijke vertaling volgt)":" (letterlijke vertaling volgt)")}:{na:1,d:"Ontbreekt in de oudste handschriften"};
-  if(k==="vergelijk")return{d:(C.variant||{})[v]||x.bsbn.length?"Let op: verschil in grondtekst":OTB()?"SV, letterlijk, Septuaginta, KJV en BSB":"SV, letterlijk, KJV en BSB"};
+  if(k==="vergelijk")return{d:(C.variant||{})[v]||x.bsbn.length?"Let op: verschil in grondtekst":OTB()?"SV, HSV, letterlijk, Septuaginta, KJV en BSB":"SV, HSV, letterlijk, KJV en BSB"};
   if(k==="xref"){const n=(C.xrefN||{})[v]||0,c=citOf(v),t=n?(n===1?"1 verwijstekst":n+" verwijsteksten"):"";return c?{d:c[1]+(t?" · "+t:"")}:n?{d:t}:{na:1,d:"Geen verwijsteksten bij dit vers"}}
   if(k==="woord"){if(!C.woord)return{na:1,d:TODO};const n=(C.woord[v]||[]).length;return n?{d:n===1?"1 kernwoord":n+" kernwoorden"}:{na:1,d:NVT}}
   if(k==="uitleg"){if(!C.uitleg)return{na:1,d:TODO};const s=secFor(v);if(!s)return{na:1,d:NVT};const n=[...new Set(s.items.map(i=>i.b.replace("Johannes ","")))];return{d:n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0]}}
