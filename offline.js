@@ -2,8 +2,8 @@
 (()=>{
 const SUP="serviceWorker" in navigator&&"caches" in window;
 const DATA="bst-data",FONTS="bst-fonts";
-const NAMES={genesis:"Genesis",exodus:"Exodus",psalmen:"Psalmen",daniel:"Daniël",hosea:"Hosea",jona:"Jona",mattheus:"Mattheüs",marcus:"Marcus",lukas:"Lukas",johannes:"Johannes",handelingen:"Handelingen",romeinen:"Romeinen",korinthe1:"1 Korinthe",korinthe2:"2 Korinthe",galaten:"Galaten",efeze:"Efeze"};
-const ORDER=["genesis","exodus","leviticus","numeri","deuteronomium","jozua","richteren","ruth","psalmen","spreuken","prediker","jesaja","jeremia","ezechiel","daniel","hosea","joel","amos","jona","micha","mattheus","marcus","lukas","johannes","handelingen","romeinen","korinthe1","korinthe2","galaten","efeze"];
+const NAMES={genesis:"Genesis",exodus:"Exodus",psalmen:"Psalmen",daniel:"Daniël",hosea:"Hosea",jona:"Jona",mattheus:"Mattheüs",marcus:"Marcus",lukas:"Lukas",johannes:"Johannes",handelingen:"Handelingen",romeinen:"Romeinen",korinthe1:"1 Korinthe",korinthe2:"2 Korinthe",galaten:"Galaten",efeze:"Efeze",jakobus:"Jakobus"};
+const ORDER=["genesis","exodus","leviticus","numeri","deuteronomium","jozua","richteren","ruth","psalmen","spreuken","prediker","jesaja","jeremia","ezechiel","daniel","hosea","joel","amos","jona","micha","mattheus","marcus","lukas","johannes","handelingen","romeinen","korinthe1","korinthe2","galaten","efeze","jakobus"];
 const nm=k=>NAMES[k]||k.charAt(0).toUpperCase()+k.slice(1);
 const pad=n=>String(n).padStart(2,"0");
 const mb=b=>(b/1048576).toFixed(b<1048576*10?1:0).replace(".",",")+" MB";
