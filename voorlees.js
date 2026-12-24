@@ -44,9 +44,13 @@ const isNL=v=>/^nl([-_]|$)/i.test(v.lang);
 // Fantasiestemmen van Apple (Eloquence) achteraan, Nederland vóór Vlaanderen.
 const rank=v=>(/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name)?4:0)+(/nl[-_]nl/i.test(v.lang)?0:1);
 function voices(){const seen=new Set();return synth.getVoices().filter(v=>isNL(v)&&!seen.has(v.voiceURI)&&seen.add(v.voiceURI)).sort((a,b)=>rank(a)-rank(b))}
-function voice(){const L=voices(),w=store.get("bst-vlv","");return L.find(v=>v.voiceURI===w)||L[0]||null}
-function drawVoices(){const L=voices(),s=$("#vlvoice"),c=voice();s.hidden=L.length<2;
-  s.replaceChildren(...L.map(v=>new Option("Stem: "+v.name+(/be$/i.test(v.lang)?" (Vlaams)":""),v.voiceURI,false,v===c)))}
+const chosen=()=>voices().find(v=>v.voiceURI===store.get("bst-vlv",""))||null;
+// Volgorde van proberen: de gekozen stem, anders de stem die het apparaat zelf bij Nederlands kiest (null), daarna de losse stemmen.
+// vi schuift op zodra een stem niet start of zonder geluid door de tekst vliegt.
+let vi=0;
+function voice(){const c=chosen(),L=[...(c?[c]:[]),null,...voices().filter(v=>v!==c)];return L[vi%L.length]}
+function drawVoices(){const L=voices(),s=$("#vlvoice"),c=chosen();s.hidden=!L.length;
+  s.replaceChildren(new Option("Stem: standaard van dit apparaat","",false,!c),...L.map(v=>new Option("Stem: "+v.name+(/be$/i.test(v.lang)?" (Vlaams)":""),v.voiceURI,false,v===c)))}
 if(synth.addEventListener)synth.addEventListener("voiceschanged",drawVoices);else synth.onvoiceschanged=drawVoices;
 
 /* ---------- tekst ---------- */
@@ -63,39 +67,61 @@ function heading(){const m=/^(?:([123]) )?(.+) (\d+)$/.exec($("#h1").textContent
 function read(){return[...document.querySelectorAll("#text .v")].map(el=>{const c=el.cloneNode(true);c.querySelectorAll("sup,.dots").forEach(x=>x.remove());
   return{v:+el.dataset.v,p:pieces(spoken(c.textContent))}}).filter(x=>x.p.length)}
 
+/* ---------- geluid op iPhone en iPad ---------- */
+// De stille stand dempt daar ook de voorleesstem, tenzij de pagina als mediaspeler geldt. Daarom: geluidssoort "playback"
+// en een onhoorbaar geluidje dat doorloopt zolang er wordt voorgelezen. Moet binnen de tik starten.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let hush=null;
+function silentWav(){const n=8000,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+  t(0,"RIFF");d.setUint32(4,36+n,true);t(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+  d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,"data");d.setUint32(40,n,true);
+  let x="";for(const c of b)x+=String.fromCharCode(c);return"data:audio/wav;base64,"+btoa(x)}
+function loud(on){if(!IOS)return;
+  try{if(navigator.audioSession)navigator.audioSession.type=on?"playback":"auto"}catch(e){}
+  try{if(on){if(!hush){hush=new Audio(silentWav());hush.loop=true}const p=hush.play();if(p)p.catch(()=>{})}else if(hush)hush.pause()}catch(e){}}
+
 /* ---------- afspelen ---------- */
 // state: uit | speelt | pauze | klaar. Pauzeren = afbreken en het stuk onthouden, want pause()/resume() werkt niet op elk apparaat.
-let state="uit",Q=[],qi=0,pi=0,intro=false,key="",run=0,utt=null,dog=0,tries=0,lock=null,touched=0;
+let state="uit",Q=[],qi=0,pi=0,intro=false,key="",run=0,utt=null,dog=0,tries=0,lock=null,touched=0,cut=0;
+// Safari laat een uitspraak die vlak na cancel() komt zonder melding vallen: alleen afbreken als er iets loopt, en daarna even wachten.
+const GAP=250;
+function cancel(){if(synth.speaking||synth.pending||synth.paused){synth.cancel();cut=Date.now()}}
 const chapter=()=>$("#h1").textContent;
 function say(){
+  if(Date.now()-cut<GAP)return again();
   clearTimeout(dog);const id=++run,x=Q[qi],text=intro?heading():x.p[pi];
   const u=utt=new SpeechSynthesisUtterance(text),v=voice();   // utt houdt de uitspraak vast, anders kan onend uitblijven
   u.lang=v?v.lang.replace("_","-"):"nl-NL";if(v)u.voice=v;u.rate=rate;
-  let begun=false;
-  u.onstart=()=>{if(id!==run)return;begun=true;tries=0;watch(id,text)};
-  u.onend=()=>{if(id===run&&state==="speelt")advance()};
-  u.onerror=()=>{if(id!==run)return;begun?retry(id):fail()};
-  dog=setTimeout(()=>{if(id===run&&!begun)retry(id)},5000);
-  synth.speak(u);mark();
+  let begun=false,t0=0;
+  u.onstart=()=>{if(id!==run)return;begun=true;t0=Date.now();watch(id,text)};
+  u.onend=()=>{if(id!==run||state!=="speelt")return;
+    // Klaar in een fractie van de spreektijd: er is niets te horen geweest. Dan een andere stem proberen.
+    if(text.length>20&&Date.now()-t0<text.length*12/rate){vi++;return retry(id)}
+    tries=0;advance()};
+  u.onerror=()=>{if(id!==run)return;if(!begun)vi++;retry(id)};
+  dog=setTimeout(()=>{if(id===run&&!begun){vi++;retry(id)}},tries?6000:3000);
+  synth.speak(u);if(synth.paused)synth.resume();mark();
 }
 // Blijft het einde van een stuk uit (bijvoorbeeld na een telefoontje), dan leest hij dat stuk opnieuw.
 function watch(id,text){clearTimeout(dog);dog=setTimeout(()=>{if(id===run&&!document.hidden)retry(id)},(text.length/7/rate+6)*1000)}
 function retry(id){if(id!==run||state!=="speelt")return;if(++tries>2)return fail();again()}
-function again(){run++;clearTimeout(dog);synth.cancel();const id=run;setTimeout(()=>{if(id===run&&state==="speelt")say()},80)}
+function again(){run++;clearTimeout(dog);cancel();const id=run;setTimeout(()=>{if(id===run&&state==="speelt")say()},Math.max(0,cut+GAP-Date.now()))}
 function advance(){
   if(intro)intro=false;else if(++pi>=Q[qi].p.length){pi=0;if(++qi>=Q.length){qi=0;halt("klaar");return}}
   say()}
-function halt(s){state=s;run++;clearTimeout(dog);synth.cancel();unlock();draw()}
+function halt(s){state=s;run++;clearTimeout(dog);cancel();loud(false);unlock();draw()}
 function fail(){halt("pauze");
   message(voices().length||!synth.getVoices().length?"Voorlezen lukte niet. Tik op afspelen om het opnieuw te proberen.":"Op dit apparaat is geen Nederlandse stem gevonden. Voeg die toe in de instellingen van je apparaat, bij Toegankelijkheid of Tekst-naar-spraak, en open de site daarna opnieuw.")}
+// De eerste keren op iPhone en iPad: wat je kunt nakijken als het stil blijft.
+function hint(){const n=+store.get("bst-vlh","0");if(!IOS||n>2)return"";store.set("bst-vlh",n+1);
+  return"Hoor je niets? Zet tijdens het voorlezen het volume hoger, zet de stille stand uit of kies hierboven een andere stem."}
 function message(t){$("#vlmsg").textContent=t||"";$("#vlmsg").hidden=!t}
 function begin(v){const L=read();if(!L.length)return;
-  const busy=synth.speaking||synth.pending;
   Q=L;key=chapter();qi=v?Math.max(0,L.findIndex(x=>x.v>=v)):0;pi=0;intro=!v;tries=0;touched=0;state="speelt";
-  message("");drawVoices();draw();wake();
+  message(hint());drawVoices();draw();loud(true);
   // De eerste keer direct binnen de tik spreken: iPhone en iPad staan geluid anders niet toe.
-  if(busy)again();else say()}
-function toggle(){if(state==="speelt")halt("pauze");else if(state==="klaar")begin();else{state="speelt";tries=0;touched=0;message("");draw();wake();say()}}
+  if(synth.speaking||synth.pending)again();else say();wake()}
+function toggle(){if(state==="speelt")halt("pauze");else if(state==="klaar")begin();else{state="speelt";tries=0;touched=0;message("");draw();loud(true);say();wake()}}
 function jump(d){qi=Math.min(Q.length-1,Math.max(0,qi+(intro?0:d)));pi=0;intro=false;touched=0;tries=0;if(state==="klaar")state="pauze";if(state==="speelt")again();draw();mark()}
 function stop(){if(state==="uit")return;halt("uit");Q=[]}
 
@@ -121,16 +147,16 @@ for(const t of["touchmove","wheel"])addEventListener(t,()=>{touched=Date.now()},
 async function wake(){try{if(navigator.wakeLock&&!lock){const l=await navigator.wakeLock.request("screen");
   if(state!=="speelt"||lock){l.release();return}lock=l;l.addEventListener("release",()=>{if(lock===l)lock=null})}}catch(e){}}
 function unlock(){if(lock){const l=lock;lock=null;l.release().catch(()=>{})}}
-document.addEventListener("visibilitychange",()=>{if(document.hidden||state!=="speelt")return;wake();
+document.addEventListener("visibilitychange",()=>{if(document.hidden||state!=="speelt")return;wake();loud(true);
   if(!synth.speaking||synth.paused){tries=0;again()}else watch(run,utt.text)});
-addEventListener("pagehide",()=>{if(state==="speelt")halt("pauze");else synth.cancel()});
+addEventListener("pagehide",()=>{if(state==="speelt")halt("pauze");else cancel()});
 
 $("#vlgo").addEventListener("click",()=>state==="uit"||state==="klaar"?begin():toggle());
 $("#vlpp").addEventListener("click",toggle);
 $("#vlprev").addEventListener("click",()=>jump(-1));$("#vlnext").addEventListener("click",()=>jump(1));
 $("#vlstop").addEventListener("click",()=>{stop();$("#vlgo").focus({preventScroll:true})});
 $("#vlrate").addEventListener("click",()=>{rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];store.set("bst-vlr",rate);draw();if(state==="speelt")again()});
-$("#vlvoice").addEventListener("change",e=>{store.set("bst-vlv",e.target.value);if(state==="speelt")again()});
+$("#vlvoice").addEventListener("change",e=>{store.set("bst-vlv",e.target.value);vi=0;tries=0;if(state==="speelt")again()});
 $("#sbody").addEventListener("click",e=>{const b=e.target.closest("[data-vl]");if(b){begin(+b.dataset.vl);$("#close").click()}});
 
 // Ander hoofdstuk: stoppen. Andere vertaling: verder bij hetzelfde vers in die vertaling.
