@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-title" content="Bijbelstudie">
 <script src="offline.js" defer></script>
 <script src="zoek.js" defer></script>
-<script src="voorlees.js" defer></script>
 <title>Bijbelstudie: Lukas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Gentium+Book+Plus:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+Hebrew:wght@400;600&display=swap" rel="stylesheet">
@@ -674,7 +673,7 @@ function status(k,v){
 }
 function menu(x){
   return `<p class="quote">${esc(x.sv)}</p><div class="acts">`+ACTS.map(a=>{const s=status(a.k,x.v);
-   return `<button class="act${s.na?" na":" main"}" data-a="${a.k}" ${s.na&&!s.chap?"disabled":""}${s.chap?' data-chap="1"':""}><b>${a.t}</b><span>${esc(s.d)}</span></button>`}).join("")+`<button class="act main" data-vl="${x.v}"><b>Voorlezen vanaf hier</b><span>Leest door tot het einde van het hoofdstuk</span></button></div>`;
+   return `<button class="act${s.na?" na":" main"}" data-a="${a.k}" ${s.na&&!s.chap?"disabled":""}${s.chap?' data-chap="1"':""}><b>${a.t}</b><span>${esc(s.d)}</span></button>`}).join("")+`</div>`;
 }
 const back=`<button class="back" data-a="menu">‹ Terug</button>`;
 const navv=x=>`<div class="nav"><button data-n="-1" ${x.v<=1?"disabled":""}>‹ Vers ${x.v>1?x.v-1:""}</button><button data-n="1" ${x.v>=last()?"disabled":""}>Vers ${x.v<last()?x.v+1:""} ›</button></div>`;

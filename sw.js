@@ -3,15 +3,21 @@
 // - Hoofdstukken die je via "Offline lezen" downloadt staan in de cache "bst-data" en worden
 //   direct uit de cache getoond; online wordt op de achtergrond de nieuwste versie opgehaald.
 // - Hoofdstukken die je gewoon leest worden ook bewaard (cache "bst-recent"), zodat je die offline terugvindt.
-const SHELL="bst-shell-v66",DATA="bst-data",MODEL="bst-zoekmodel",RECENT="bst-recent",FONTS="bst-fonts";
-const SHELL_FILES=["./","offline.js","zoek.js","voorlees.js","voorlees-stem.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","data/books.json"];
+const SHELL="bst-shell-v67",DATA="bst-data",MODEL="bst-zoekmodel",RECENT="bst-recent",FONTS="bst-fonts";
+const SHELL_FILES=["./","offline.js","zoek.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","data/books.json"];
 
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate",e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("bst-shell-")&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("bst-shell-")&&k!==SHELL).map(k=>caches.delete(k)))).then(opruimen).then(()=>self.clients.claim()));
 });
+
+// Het voorlezen is van de site gehaald: verwijder de gedownloade stem en de bijbehorende rekenbibliotheek.
+async function opruimen(){try{
+  await caches.delete("bst-stem");
+  if(await caches.has(MODEL)){const c=await caches.open(MODEL);for(const r of await c.keys())if(r.url.includes("/onnxruntime-web@1.31.1/"))await c.delete(r)}
+}catch(e){}}
 
 const timeout=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("timeout")),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
 
@@ -78,7 +84,6 @@ self.addEventListener("fetch",e=>{
   if(!url.pathname.toLowerCase().startsWith(scope.pathname.toLowerCase()))return;
   const rel=url.pathname.slice(scope.pathname.length);
   if(req.mode==="navigate"){e.respondWith(shellFirstNetwork(req,new URL("./",scope).href));return}
-  if(rel.startsWith("data/stem/"))return; // de voorleesstem bewaart zijn eigen bestanden (voorlees-stem.js)
   if(rel.startsWith("data/")&&rel!=="data/books.json"){e.respondWith(dataRequest(e));return}
   if(SHELL_FILES.includes(rel)||rel==="sw.js"){if(rel!=="sw.js")e.respondWith(shellFirstNetwork(req));return}
 });
