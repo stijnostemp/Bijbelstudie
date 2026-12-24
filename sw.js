@@ -3,7 +3,7 @@
 // - Hoofdstukken die je via "Offline lezen" downloadt staan in de cache "bst-data" en worden
 //   direct uit de cache getoond; online wordt op de achtergrond de nieuwste versie opgehaald.
 // - Hoofdstukken die je gewoon leest worden ook bewaard (cache "bst-recent"), zodat je die offline terugvindt.
-const SHELL="bst-shell-v19",DATA="bst-data",MODEL="bst-zoekmodel",RECENT="bst-recent",FONTS="bst-fonts";
+const SHELL="bst-shell-v20",DATA="bst-data",MODEL="bst-zoekmodel",RECENT="bst-recent",FONTS="bst-fonts";
 const SHELL_FILES=["./","offline.js","zoek.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","data/books.json"];
 
 self.addEventListener("install",e=>{
