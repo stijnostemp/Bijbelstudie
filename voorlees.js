@@ -106,7 +106,7 @@ function loud(on){if(!IOS)return;
 
 /* ---------- natuurlijke stem ---------- */
 // De werker maakt per stuk tekst een WAV; het audio-element speelt ze achter elkaar af. We werken een stuk of wat vooruit.
-let wk=null,ready=false,busyKey="",waiting=false,curKey="",miss=0,rtf=0,steps=+store.get("bst-vls","6")||6,slow=false;
+let wk=null,ready=false,busyKey="",waiting=false,curKey="",miss=0,rtf=0,steps=Math.max(5,+store.get("bst-vls","6")||6),slow=false;
 const buf=new Map(),player=NAT?new Audio():null,AHEAD=45;
 const textAt=(q,p,h)=>h?heading():Q[q].p[p],keyOf=t=>pref()+"|"+t;
 function upcoming(){const L=[];let q=qi,p=pi,h=intro;while(q<Q.length&&L.length<12){L.push(textAt(q,p,h));if(h)h=false;else if(++p>=Q[q].p.length){p=0;q++}}return L}
@@ -124,8 +124,8 @@ function boot(){if(wk)return;
   wk.onerror=e=>{console.warn("voorlezen",e.message);broken()};
   wk.postMessage({t:"laad"})}
 // Aantal rekenstappen: meer klinkt beter, minder gaat sneller. Past zich aan het tempo van het apparaat aan.
-function tune(){const r=rtf*rate,o=steps;if(r>.75&&steps>4)steps--;else if(r<.35&&steps<8)steps++;
-  if(o!==steps){rtf=rtf*steps/o;store.set("bst-vls",steps)}slow=steps===4&&r>1}
+function tune(){const r=rtf*rate,o=steps;if(r>.75&&steps>5)steps--;else if(r<.35&&steps<8)steps++;
+  if(o!==steps){rtf=rtf*steps/o;store.set("bst-vls",steps)}slow=steps===5&&r>1}
 function broken(){if(wk)wk.terminate();wk=null;ready=false;busyKey="";bars();
   if(state!=="speelt"||!nat())return;halt("pauze");
   message(navigator.onLine===false&&!isIn()?"Voor het downloaden van de stem is internet nodig.":"De natuurlijke stem kon niet geladen worden. Probeer het opnieuw of gebruik de stem van dit apparaat.");ask(true,"Opnieuw proberen")}
