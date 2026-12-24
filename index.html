@@ -139,10 +139,8 @@ details.jn .in{padding:0 16px 14px}
 .books button:disabled{opacity:.45;cursor:default}
 .books button.cur{background:var(--accbg);color:var(--acc);font-weight:600}
 .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
-.chs button{background:var(--chip);font-weight:600;position:relative}
+.chs button{background:var(--chip);font-weight:600}
 .chs button.cur{background:var(--acc);color:var(--bg)}
-.chs button.full::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
-.chs button.cur.full::after{background:var(--bg)}
 .tmenu{position:absolute;right:16px;top:52px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.15);padding:6px;display:none;z-index:8;min-width:250px}
 .tmenu.on{display:block}
 .tmenu button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:8px 12px;min-height:44px}
@@ -787,9 +785,9 @@ function pickBooks(){
   $("#pickBody").innerHTML=`<p class="vs" style="margin:4px 0 0">In deze versie zijn Genesis, Exodus, Leviticus, Numeri, Deuteronomium, Jozua, Richteren, Ruth, 1 en 2 Samuël, 1 en 2 Koningen, 1 en 2 Kronieken, Ezra, Nehemia, Esther, Job, Psalmen (alle 150 volledig uitgewerkt), Spreuken, Prediker, Hooglied, Jesaja, Jeremia, Klaagliederen, Ezechiël, Daniël, Hosea, Joël, Amos, Obadja, Jona, Micha, Nahum, Habakuk, Zefanja, Haggaï, Zacharia, Maleachi, de vier evangeliën, Handelingen, Romeinen, 1 en 2 Korinthe, Galaten, Efeze, Filippenzen, Kolossenzen, 1 en 2 Thessalonicenzen, 1 en 2 Timotheüs, Titus, Filemon, Hebreeën, Jakobus, 1 en 2 Petrus, 1, 2 en 3 Johannes, Judas en Openbaring beschikbaar; andere boeken later.</p><h3>Oude Testament</h3>${b(OT)}<h3>Nieuwe Testament</h3>${b(NT)}`;
 }
 let PB=BK;
-function pickChapters(bk){PB=bk||BK;const M=META[PB];
+function pickChapters(bk){PB=bk||BK;
   $("#pickT").textContent=BKS[PB].n+": kies een hoofdstuk";$("#pickBack").style.visibility="visible";
-  $("#pickBody").innerHTML=`<div class="chs" style="margin-top:12px">`+Array.from({length:BKS[PB].ch},(_,i)=>i+1).map(c=>`<button data-pch="${c}" class="${c===CH&&PB===BK?"cur":""}${M.done.includes(c)?" full":""}">${c}</button>`).join("")+`</div><p class="vs" style="margin-top:14px">Hoofdstukken met een stip hebben alle studielagen. Bij de andere staan de tekst, de grondtekst en de vertalingen er al; de studielagen volgen.</p>`;
+  $("#pickBody").innerHTML=`<div class="chs" style="margin-top:12px">`+Array.from({length:BKS[PB].ch},(_,i)=>i+1).map(c=>`<button data-pch="${c}" class="${c===CH&&PB===BK?"cur":""}">${c}</button>`).join("")+`</div>`;
 }
 const openPick=()=>{$("#pick").classList.add("on");pickChapters();$("#pickClose").focus()};
 const closePick=()=>{$("#pick").classList.remove("on");$("#book").focus()};

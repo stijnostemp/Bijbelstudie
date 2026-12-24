@@ -12,6 +12,7 @@ const LIB="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/tra
 /* ---------- stijl ---------- */
 const css=document.createElement("style");css.textContent=`
 .zbtn{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--chip);margin-left:auto}
+.top .in #zoekbtn+#trans{margin-left:0}
 .zbtn svg{width:20px;height:20px}
 .zk{position:fixed;inset:0;z-index:21;background:var(--bg);display:none;flex-direction:column}
 .zk.on{display:flex}
