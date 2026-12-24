@@ -118,7 +118,7 @@ function loadModel(onp){return extP||(extP=(async()=>{
   ext=await pipeline("feature-extraction",MODEL,{dtype:"q8",device:"wasm",progress_callback:p=>{if(p.status==="progress"&&p.total){prog[p.file]=[p.loaded,p.total];let a=0,b=0;for(const k in prog){a+=prog[k][0];b+=prog[k][1]}onp&&onp(a,b)}}});
   return ext})().catch(e=>{extP=null;throw e}))}
 function semIntro(){R.innerHTML=`<p class="zm">Bij zoeken op omschrijving vind je ook passages waarin je woorden niet letterlijk staan. Typ bijvoorbeeld <b>vader die zijn zoon terugkrijgt</b> of <b>God roept iemand die wegvlucht</b>.</p>
-<p class="zm">Hiervoor laadt de site eenmalig een klein taalmodel in je browser (ongeveer ${MB} MB, van Hugging Face en jsDelivr) en een zoekbestand van 8 MB. Daarna werkt het ook zonder internet. Er gaat niets van wat je typt naar een server.</p>
+<p class="zm">Hiervoor laadt de site eenmalig een klein taalmodel in je browser (ongeveer ${MB} MB, van Hugging Face en jsDelivr) en een zoekbestand van ongeveer 23 MB. Daarna werkt het ook zonder internet. Er gaat niets van wat je typt naar een server.</p>
 <button class="zgo" id="zsem">Taalmodel downloaden en aanzetten</button>`;
   $("#zsem").onclick=()=>{store.set("bst-sem","1");semPrep().then(()=>run(true))}}
 async function semPrep(){
