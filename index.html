@@ -190,7 +190,7 @@ details.jn .in{padding:0 16px 14px}
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
     <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling uit de grondtekst in hedendaags Nederlands, hier volledig te lezen</small></button>
-    <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>2010, met toestemming van de Stichting HSV hier volledig te lezen</small></button>
+    <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>© Stichting HSV</small></button>
   </div>
 </div></header>
 
@@ -655,7 +655,6 @@ function tnote(){
   $("#tlab").textContent=TRN;$("#tlong").textContent=({SV:"Statenvertaling",ST:"Stijn-vertaling",HSV:"Herziene Statenvertaling"}[TRN])+" ▾";
   document.querySelectorAll("#tmenu button").forEach(b=>b.setAttribute("aria-checked",b.dataset.tr===TRN));
   if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${OTB()?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Hebreeuwse grondtekst ernaast. Ze volgt de Statenvertaling en haar Hebreeuwse tekst (de Masoretische tekst) zo dicht mogelijk, ook in de versindeling. Waar de Statenvertaling een woord toevoegt dat niet in het Hebreeuws staat, volgt de Stijn-vertaling de Statenvertaling. De Godsnaam (JHWH), die de Statenvertaling als HEERE weergeeft, staat hier als HEER"+(BK==="psalmen"?", en naast het woord Heer als GOD.":".")+(ARAM[BK]?` ${ARAM[BK]} in de grondtekst niet in het Hebreeuws maar in het Aramees geschreven; daar is de Aramese tekst gevolgd.`:""):"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling."}</div>`;return}
-  if(TRN==="HSV"){$("#tnote").innerHTML=`<div class="note2 sans">Herziene Statenvertaling © 2010 Stichting HSV, met toestemming gebruikt.</div>`;return}
   $("#tnote").innerHTML="";
 }
 
