@@ -136,7 +136,6 @@ details.jn .in{padding:0 16px 14px}
 .pick h3{font:600 13px "IBM Plex Sans",sans-serif;color:var(--soft);margin:18px 0 8px}
 .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .books button{justify-content:flex-start;text-align:left;padding:0 12px;background:var(--chip);display:flex;align-items:center}
-.books button:disabled{opacity:.45;cursor:default}
 .books button.cur{background:var(--accbg);color:var(--acc);font-weight:600}
 .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
 .chs button{background:var(--chip);font-weight:600}
@@ -190,7 +189,7 @@ details.jn .in{padding:0 16px 14px}
   <button class="pill" id="trans" aria-haspopup="menu"><span id="tlab">SV</span> <small id="tlong">Statenvertaling ▾</small></button>
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
-    <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling van de Statenvertaling in hedendaags Nederlands; nu Genesis, Exodus, Leviticus, Numeri, Deuteronomium, Jozua, Richteren, Ruth, 1 en 2 Samuël, 1 en 2 Koningen, 1 en 2 Kronieken, Ezra, Nehemia, Esther, Job, Psalmen, Spreuken, Prediker, Hooglied, Jesaja, Jeremia, Klaagliederen, Ezechiël, Daniël, Hosea, Joël, Amos, Obadja, Jona, Micha, Nahum, Habakuk, Zefanja, Haggaï, Zacharia, Maleachi, Mattheüs, Marcus, Lukas, Johannes, Handelingen, Romeinen, 1 en 2 Korinthe, Galaten, Efeze, Filippenzen, Kolossenzen, 1 en 2 Thessalonicenzen, 1 en 2 Timotheüs, Titus, Filemon, Hebreeën, Jakobus, 1 en 2 Petrus, 1, 2 en 3 Johannes, Judas en Openbaring</small></button>
+    <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling van de Statenvertaling in hedendaags Nederlands, hier volledig te lezen</small></button>
     <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>2010, met toestemming van de Stichting HSV hier volledig te lezen</small></button>
   </div>
 </div></header>
@@ -247,7 +246,7 @@ const last=()=>C.verses[C.verses.length-1].v;
 const X=v=>C.verses.find(x=>x.v===v);
 const hasGloss=x=>x.w.length&&x.w.every(w=>w[3]);
 const vlab=n=>`${Bn()} ${CH}:`+n.vs[0]+(n.vs[1]>n.vs[0]?"-"+n.vs[1]:"");
-const NVT="Niet van toepassing bij dit vers",TODO="Nog niet uitgewerkt voor dit hoofdstuk";
+const NVT="Niet van toepassing bij dit vers";
 const SETS={joods:{k:"joods",naam:"Joodse achtergrond"},hist:{k:"hist",naam:"Historische context"},inter:{k:"inter",naam:"Interessante informatie"},struct:{k:"struct",naam:"Structuur en observatie"},chas:{k:"chas",naam:"Chassidische visie"}};
 const NAMES={grond:"Grondtekst",woord:"Woordstudie",uitleg:"Uitleg uit bronnen",vergelijk:"Vertalingen vergelijken",xref:"Citaten en verwijsteksten"};
 const ACTS=[{k:"grond",t:"Grondtekst"},{k:"struct",t:"Structuur en observatie"},{k:"woord",t:"Woordstudie"},{k:"hist",t:"Historische context"},{k:"joods",t:"Joodse achtergrond"},{k:"uitleg",t:"Uitleg uit bronnen"},{k:"vergelijk",t:"Vertalingen vergelijken"},{k:"xref",t:"Citaten en verwijsteksten"},{k:"inter",t:"Interessante informatie"},{k:"chas",t:"Chassidische visie"}];
@@ -369,7 +368,7 @@ function tlHTML(){
   </details></div>`;
 }
 
-/* ---------- tijdlijn: jaartallen voor de boeken die nog niet op de site staan (sleutel = Nederlandse boeknaam) ---------- */
+/* ---------- tijdlijn: jaartallen voor de overige boeken (sleutel = Nederlandse boeknaam) ---------- */
 // [vanHfd, totHfd, jaarVan, jaarTot, omschrijving]; zelfde chronologie als tl.js (uittocht ca. 1446 v.Chr., koningen volgens Thiele, NT volgens Hoehner/Riesner)
 Object.assign(TLD,{
  "Exodus":[[1,1,-1876,-1526,"Israël wordt slaaf in Egypte"],[2,2,-1526,-1447,"Geboorte en vlucht van Mozes"],[3,4,-1447,-1447,"De brandende braambos"],[5,11,-1447,-1446,"De plagen"],[12,15,-1446,-1446,"Pascha en doortocht door de Rode Zee"],[16,18,-1446,-1446,"Op weg naar de Sinaï"],[19,24,-1446,-1446,"De wet bij de Sinaï"],[25,40,-1446,-1445,"De tabernakel"]],
@@ -651,28 +650,28 @@ async function load(ch,keepScroll,bk){
   $("#tl").innerHTML=tlHTML();$("#fec").innerHTML=feChip();
   tnote();if(!keepScroll)scrollTo(0,0);
 }
+const ARAM={daniel:"Daniël 2:4b tot en met 7:28 is",ezra:"Ezra 4:8 tot en met 6:18 en 7:12-26 zijn",jeremia:"Jeremia 10:11 is"};
 function tnote(){
   $("#tlab").textContent=TRN;$("#tlong").textContent=({SV:"Statenvertaling",ST:"Stijn-vertaling",HSV:"Herziene Statenvertaling"}[TRN])+" ▾";
   document.querySelectorAll("#tmenu button").forEach(b=>b.setAttribute("aria-checked",b.dataset.tr===TRN));
-  if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.st)?(OTB()?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Hebreeuwse grondtekst ernaast. Ze volgt de Statenvertaling en haar Hebreeuwse tekst (de Masoretische tekst) zo dicht mogelijk, ook in de versindeling. Waar de Statenvertaling een woord toevoegt dat niet in het Hebreeuws staat, volgt de Stijn-vertaling de Statenvertaling. De Godsnaam (JHWH), die de Statenvertaling als HEERE weergeeft, staat hier als HEER."+(BK==="daniel"?" Daniël 2:4b tot en met 7:28 is in de grondtekst niet in het Hebreeuws maar in het Aramees geschreven; daar is de Aramese tekst gevolgd.":""):"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling."):`De Stijn-vertaling is nog niet beschikbaar voor ${Bn()} ${CH}; nu voor Genesis, Daniël, Hosea, Jona, Mattheüs, Marcus, Lukas en Johannes. Hieronder staat de Statenvertaling.`}</div>`;return}
-  if(TRN==="HSV"){$("#tnote").innerHTML=`<div class="note2 sans">${C&&C.verses.some(x=>x.hsv)?"Herziene Statenvertaling © 2010 Stichting HSV, met toestemming gebruikt.":`De Herziene Statenvertaling staat nog niet op deze site voor ${Bn()} ${CH}. <a href="https://www.bible.com/bible/1990/${BKS[BK].u}.${CH}.HSV" target="_blank" rel="noopener">Lees ${Bn()} ${CH} in de HSV bij YouVersion ›</a><br>Hieronder staat de Statenvertaling, zodat je op verzen kunt tikken om ze te bestuderen.`}</div>`;return}
+  if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${OTB()?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Hebreeuwse grondtekst ernaast. Ze volgt de Statenvertaling en haar Hebreeuwse tekst (de Masoretische tekst) zo dicht mogelijk, ook in de versindeling. Waar de Statenvertaling een woord toevoegt dat niet in het Hebreeuws staat, volgt de Stijn-vertaling de Statenvertaling. De Godsnaam (JHWH), die de Statenvertaling als HEERE weergeeft, staat hier als HEER"+(BK==="psalmen"?", en naast het woord Heer als GOD.":".")+(ARAM[BK]?` ${ARAM[BK]} in de grondtekst niet in het Hebreeuws maar in het Aramees geschreven; daar is de Aramese tekst gevolgd.`:""):"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling."}</div>`;return}
+  if(TRN==="HSV"){$("#tnote").innerHTML=`<div class="note2 sans">Herziene Statenvertaling © 2010 Stichting HSV, met toestemming gebruikt.</div>`;return}
   $("#tnote").innerHTML="";
 }
 
 /* ---------- pop-up menu ---------- */
 function status(k,v){
   const x=X(v);
-  if(k==="grond")return x.w.length?{d:hasGloss(x)?TAAL(x)+", met letterlijke vertaling":TAAL(x)+(OTB()?" en Septuaginta (letterlijke vertaling volgt)":" (letterlijke vertaling volgt)")}:{na:1,d:"Ontbreekt in de oudste handschriften"};
+  if(k==="grond")return x.w.length?{d:TAAL(x)+(hasGloss(x)?", met letterlijke vertaling":"")}:{na:1,d:"Ontbreekt in de oudste handschriften"};
   if(k==="vergelijk")return{d:(C.variant||{})[v]||x.bsbn.length?"Let op: verschil in grondtekst":OTB()?"SV, HSV, letterlijk, Septuaginta, KJV en BSB":"SV, HSV, letterlijk, KJV en BSB"};
   if(k==="xref"){const n=(C.xrefN||{})[v]||0,c=citOf(v),t=n?(n===1?"1 verwijstekst":n+" verwijsteksten"):"";return c?{d:c[1]+(t?" · "+t:"")}:n?{d:t}:{na:1,d:"Geen verwijsteksten bij dit vers"}}
-  if(k==="woord"){if(!C.woord)return{na:1,d:TODO};const n=(C.woord[v]||[]).length;return n?{d:n===1?"1 kernwoord":n+" kernwoorden"}:{na:1,d:NVT}}
-  if(k==="uitleg"){if(!C.uitleg)return{na:1,d:TODO};const s=secFor(v);if(!s)return{na:1,d:NVT};const n=[...new Set(s.items.map(i=>i.b.replace("Johannes ","")))];return{d:n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0]}}
-  if(!C[k])return{na:1,d:TODO};
+  if(k==="woord"){const n=((C.woord||{})[v]||[]).length;return n?{d:n===1?"1 kernwoord":n+" kernwoorden"}:{na:1,d:NVT}}
+  if(k==="uitleg"){const s=secFor(v);if(!s)return{na:1,d:NVT};const n=[...new Set(s.items.map(i=>i.b.replace("Johannes ","")))];return{d:n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0]}}
   const c=notesFor(v,k).length;
   return c?{d:c===1?"1 notitie bij dit vers":c+" notities bij dit vers"}:{na:1,d:NVT+(k!=="inter"?" · tik voor het hoofdstuk":""),chap:k!=="inter"};
 }
 function menu(x){
-  return `<p class="quote">${esc(x.sv)}</p><div class="acts">`+ACTS.map(a=>{const s=status(a.k,x.v);
+  return `<p class="quote">${esc(x.sv)}</p><div class="acts">`+ACTS.filter(a=>!SETS[a.k]||C[a.k]).map(a=>{const s=status(a.k,x.v);
    return `<button class="act${s.na?" na":" main"}" data-a="${a.k}" ${s.na&&!s.chap?"disabled":""}${s.chap?' data-chap="1"':""}><b>${a.t}</b><span>${esc(s.d)}</span></button>`}).join("")+`</div>`;
 }
 const back=`<button class="back" data-a="menu">‹ Terug</button>`;
@@ -681,14 +680,14 @@ function grond(x){
   const words=x.w,gl=hasGloss(x),L=lit&&gl;
   if(!words.length)return `<div class="bar">${back}</div><p class="empty">Dit vers staat in de Statenvertaling, maar niet in de oudste Griekse handschriften. Zie Vertalingen vergelijken.</p>`+navv(x);
   const top=`<div class="bar">${back}<span style="flex:1"></span>
-   <div class="tog" role="group" aria-label="Weergave"><button data-t="0" aria-pressed="${!L}">${OTB()?"Grondtekst":"Grieks"}</button><button data-t="1" aria-pressed="${L}" ${gl?"":"disabled title='Volgt nog'"}>Vertaal letterlijk</button></div></div>`;
+   <div class="tog" role="group" aria-label="Weergave"><button data-t="0" aria-pressed="${!L}">${OTB()?"Grondtekst":"Grieks"}</button><button data-t="1" aria-pressed="${L}" ${gl?"":"disabled"}>Vertaal letterlijk</button></div></div>`;
   const ot=OTB(),lg=ot?"he":"grc";
   const body=(ot?`<p class="vs" style="margin:0 0 6px">${TAAL(x)}${x.h?` · in de Hebreeuwse bijbel is dit ${Bn()} ${x.h}`:""}</p>`:"")+(L
    ? `<div class="il${ot?" rtl":""}"${ot?' dir="rtl"':""}>`+words.map((w,i)=>`<button class="w" data-i="${i}"><span class="g" lang="${lg}">${esc(w[0])}</span><span class="t" dir="ltr">${esc(g(w[3]))}</span></button>`).join("")+`</div>
       <div class="lit"><small>Woord voor woord achter elkaar</small>${esc(words.map(w=>g(w[3])).join(" "))}</div>`
    : `<p class="gr${ot?" hb":""}" lang="${lg}"${ot?' dir="rtl"':""}>${words.map((w,i)=>`<span class="w0" data-i="${i}">${esc(w[0])}</span>`).join(" ")}</p>`)
    +(ot&&x.lxx?`<div class="sq"><cite>${BK==="daniel"?"Griekse vertaling (Theodotion) · de gangbare Griekse tekst van Daniël in de vroege kerk (Rahlfs)":"Septuaginta · Griekse vertaling uit de 3e-2e eeuw v.Chr. (Rahlfs)"}</cite><span class="lxx" lang="grc">${esc(x.lxx)}</span></div>`:"");
-  return top+body+`<p class="lem" id="lem">${L?"Tik op een woord voor de woordenboekvorm.":gl?"":"De letterlijke vertaling van dit hoofdstuk volgt nog. Tik op een woord voor de woordenboekvorm."}</p>
+  return top+body+`<p class="lem" id="lem">${L?"Tik op een woord voor de woordenboekvorm.":gl?"":"Tik op een woord voor de woordenboekvorm."}</p>
    <div class="src">${ot?`Hebreeuws en Aramees: Westminster Leningrad Codex, met woordgegevens van de Open Scriptures Hebrew Bible. De accenttekens zijn weggelaten, de klinkertekens staan er wel. Septuaginta: Rahlfs (1935), via LXX-Rahlfs-1935. Letterlijke vertaling: werkvertaling van de tool, bewust niet glad gemaakt; wat onder één Hebreeuws woord staat, hoort bij dat ene woord, inclusief voorvoegsels als "en", "de" en "in". <a href="https://www.stepbible.org/?q=version=OHB|version=LXX|reference=${BKS[BK].o}.${CH}.${x.v}">Bekijk dit vers in STEP Bible</a>`:`Grieks: SBL Greek New Testament. Lemma's: MorphGNT. Letterlijke vertaling: werkvertaling van de tool, bewust niet glad gemaakt; wat onder één Grieks woord staat, hoort bij dat ene woord. <a href="https://www.stepbible.org/?q=version=SBLG|reference=${BKS[BK].o}.${CH}.${x.v}">Bekijk dit vers in STEP Bible</a>`}</div>`+navv(x);
 }
 function note(n,open){
@@ -781,8 +780,8 @@ function step(d){const i=C.verses.findIndex(x=>x.v===cur)+d;if(i>=0&&i<C.verses.
 /* ---------- boek/hoofdstukkiezer ---------- */
 function pickBooks(){
   $("#pickT").textContent="Kies een boek";$("#pickBack").style.visibility="hidden";
-  const b=list=>`<div class="books">`+list.map(n=>BYNAME[n]?`<button class="${BYNAME[n]===BK?"cur":""}" data-book="${BYNAME[n]}">${n}</button>`:`<button disabled title="Nog niet beschikbaar">${n}</button>`).join("")+`</div>`;
-  $("#pickBody").innerHTML=`<p class="vs" style="margin:4px 0 0">In deze versie zijn Genesis, Exodus, Leviticus, Numeri, Deuteronomium, Jozua, Richteren, Ruth, 1 en 2 Samuël, 1 en 2 Koningen, 1 en 2 Kronieken, Ezra, Nehemia, Esther, Job, Psalmen (alle 150 volledig uitgewerkt), Spreuken, Prediker, Hooglied, Jesaja, Jeremia, Klaagliederen, Ezechiël, Daniël, Hosea, Joël, Amos, Obadja, Jona, Micha, Nahum, Habakuk, Zefanja, Haggaï, Zacharia, Maleachi, de vier evangeliën, Handelingen, Romeinen, 1 en 2 Korinthe, Galaten, Efeze, Filippenzen, Kolossenzen, 1 en 2 Thessalonicenzen, 1 en 2 Timotheüs, Titus, Filemon, Hebreeën, Jakobus, 1 en 2 Petrus, 1, 2 en 3 Johannes, Judas en Openbaring beschikbaar; andere boeken later.</p><h3>Oude Testament</h3>${b(OT)}<h3>Nieuwe Testament</h3>${b(NT)}`;
+  const b=list=>`<div class="books">`+list.map(n=>`<button class="${BYNAME[n]===BK?"cur":""}" data-book="${BYNAME[n]}">${n}</button>`).join("")+`</div>`;
+  $("#pickBody").innerHTML=`<h3>Oude Testament</h3>${b(OT)}<h3>Nieuwe Testament</h3>${b(NT)}`;
 }
 let PB=BK;
 function pickChapters(bk){PB=bk||BK;
