@@ -663,7 +663,7 @@ function tnote(){
 function status(k,v){
   const x=X(v);
   if(k==="grond")return x.w.length?{d:TAAL(x)+(hasGloss(x)?", met letterlijke vertaling":"")}:{na:1,d:"Ontbreekt in de oudste handschriften"};
-  if(k==="vergelijk")return{d:(C.variant||{})[v]||x.bsbn.length?"Let op: verschil in grondtekst":OTB()?"SV, HSV, letterlijk, Septuaginta, KJV en BSB":"SV, HSV, letterlijk, KJV en BSB"};
+  if(k==="vergelijk")return{d:(C.variant||{})[v]||x.bsbn.length?"Let op: verschil in grondtekst":OTB()?"SV, Stijn-vertaling, HSV, letterlijk, Septuaginta, KJV en BSB":"SV, Stijn-vertaling, HSV, letterlijk, KJV en BSB"};
   if(k==="xref"){const n=(C.xrefN||{})[v]||0,c=citOf(v),t=n?(n===1?"1 verwijstekst":n+" verwijsteksten"):"";return c?{d:c[1]+(t?" · "+t:"")}:n?{d:t}:{na:1,d:"Geen verwijsteksten bij dit vers"}}
   if(k==="woord"){const n=((C.woord||{})[v]||[]).length;return n?{d:n===1?"1 kernwoord":n+" kernwoorden"}:{na:1,d:NVT}}
   if(k==="uitleg"){const s=secFor(v);if(!s)return{na:1,d:NVT};const n=[...new Set(s.items.map(i=>i.b.replace("Johannes ","")))];return{d:n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0]}}
@@ -749,6 +749,7 @@ function vergelijk(x){
   const vn=(C.variant||{})[x.v];
   const body=(vn?`<div class="rd" style="background:var(--hl)"><small style="color:inherit">Verschil in grondtekst</small><p>${esc(vn)}</p></div>`:x.bsbn.length?`<div class="rd" style="background:var(--hl)"><small style="color:inherit">Verschil in grondtekst (voetnoot van de BSB, Engels)</small><p lang="en">${esc(x.bsbn.join(" "))}</p></div>`:"")
    +(OTB()?row("Statenvertaling","1637, Nederlands, Masoretische tekst",x.sv)
+     +(x.st?row("Stijn-vertaling","hertaling van de Statenvertaling in hedendaags Nederlands",x.st):"")
      +(x.hsv?row("Herziene Statenvertaling","2010, Nederlands, Masoretische tekst",x.hsv):"")
      +(hasGloss(x)?row("Letterlijk uit het "+TAAL(x),"werkvertaling van de tool, WLC",x.w.map(w=>g(w[3])).join(" ")):"")
      +(x.lxx?`<div class="sq" lang="grc"><cite>Septuaginta · 3e-2e eeuw v.Chr., Grieks (Rahlfs)</cite><span class="lxx">${esc(x.lxx)}</span></div>`:"")
