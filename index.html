@@ -190,6 +190,7 @@ details.jn .in{padding:0 16px 14px}
   <div class="tmenu" id="tmenu" role="menu">
     <button role="menuitemradio" data-tr="SV"><b>Statenvertaling</b><small>1637, publiek domein, hier volledig te lezen</small></button>
     <button role="menuitemradio" data-tr="ST"><b>Stijn-vertaling</b><small>hertaling uit de grondtekst in hedendaags Nederlands, hier volledig te lezen</small></button>
+    <button role="menuitemradio" data-tr="WG"><b>Woordgetrouw</b><small>rechtstreeks uit de grondtekst in hedendaags Nederlands; voorbeeld, nu alleen Lukas 2</small></button>
     <button role="menuitemradio" data-tr="HSV"><b>Herziene Statenvertaling</b><small>© Stichting HSV</small></button>
   </div>
 </div></header>
@@ -240,7 +241,7 @@ const OLDBK={lucas:"lukas"};const BK0=OLDBK[store.get("bst-bk","lukas")]||store.
 const Bn=()=>BKS[BK].n;let BOOK=META[BK];
 const OT=["Genesis","Exodus","Leviticus","Numeri","Deuteronomium","Jozua","Richteren","Ruth","1 Samuël","2 Samuël","1 Koningen","2 Koningen","1 Kronieken","2 Kronieken","Ezra","Nehemia","Esther","Job","Psalmen","Spreuken","Prediker","Hooglied","Jesaja","Jeremia","Klaagliederen","Ezechiël","Daniël","Hosea","Joël","Amos","Obadja","Jona","Micha","Nahum","Habakuk","Zefanja","Haggaï","Zacharia","Maleachi"];
 const NT=["Mattheüs","Marcus","Lukas","Johannes","Handelingen","Romeinen","1 Korinthe","2 Korinthe","Galaten","Efeze","Filippenzen","Kolossenzen","1 Thessalonicenzen","2 Thessalonicenzen","1 Timotheüs","2 Timotheüs","Titus","Filemon","Hebreeën","Jakobus","1 Petrus","2 Petrus","1 Johannes","2 Johannes","3 Johannes","Judas","Openbaring"];
-let C=null,CH=9,cur=null,view="menu",lit=store.get("bst-lit","0")==="1",jscope=store.get("bst-jscope","vers"),TRN=store.get("bst-tr","SV");if(!["SV","ST","HSV"].includes(TRN))TRN="SV";
+let C=null,CH=9,cur=null,view="menu",lit=store.get("bst-lit","0")==="1",jscope=store.get("bst-jscope","vers"),TRN=store.get("bst-tr","SV");if(!["SV","ST","WG","HSV"].includes(TRN))TRN="SV";
 const cache={};
 const last=()=>C.verses[C.verses.length-1].v;
 const X=v=>C.verses.find(x=>x.v===v);
@@ -642,19 +643,20 @@ async function load(ch,keepScroll,bk){
     const ck=BK+ch;C=cache[ck]||(cache[ck]=await ZF(await fetch(`data/${BK}-${String(ch).padStart(2,"0")}.json`)));
   }catch(e){$("#text").innerHTML=`<p class="loading sans">Dit hoofdstuk kon niet geladen worden. Probeer het opnieuw.</p>`;return}
   const full=C.done;
-  $("#sub").textContent=`${TRN==="ST"&&C.verses.some(x=>x.st)?"Stijn-vertaling":TRN==="HSV"&&C.verses.some(x=>x.hsv)?"Herziene Statenvertaling":"Statenvertaling"} · ${C.verses.length} verzen`+(full?"":" · studielagen nog in bewerking");
+  $("#sub").textContent=`${TRN==="ST"&&C.verses.some(x=>x.st)?"Stijn-vertaling":TRN==="WG"&&C.verses.some(x=>x.wg)?"Woordgetrouw":TRN==="HSV"&&C.verses.some(x=>x.hsv)?"Herziene Statenvertaling":"Statenvertaling"} · ${C.verses.length} verzen`+(full?"":" · studielagen nog in bewerking");
   const DOT2=true;const dots=v=>{const j=notesFor(v,"joods").length,h=notesFor(v,"hist").length,q=citDot(v);return j||h||q?`<span class="dots" aria-hidden="true"><i${j?' class="dj" title="Joodse achtergrond"':""}></i><i${h?' class="dh" title="Historische context"':""}></i>${q}</span>`:""};
   const P=C.pars,vs=C.verses;
-  $("#text").innerHTML=(DOT2?'<p class="legend sans"><span><i class="dj"></i> = Joodse achtergrond</span><span><i class="dh"></i> = Historische context</span>'+citLeg()+'</p>':"")+P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${!DOT2&&notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}">${DOT2?dots(x.v):""}<sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:TRN==="HSV"&&x.hsv?x.hsv:x.sv)}</span>`).join(" ")+`</p>`}).join("");
+  $("#text").innerHTML=(DOT2?'<p class="legend sans"><span><i class="dj"></i> = Joodse achtergrond</span><span><i class="dh"></i> = Historische context</span>'+citLeg()+'</p>':"")+P.map((s,i)=>{const e=P[i+1]||1e9;return `<p class="par">`+vs.filter(x=>x.v>=s&&x.v<e).map(x=>`<span class="v${!DOT2&&notesFor(x.v,"joods").length?" jd":""}" tabindex="0" role="button" data-v="${x.v}">${DOT2?dots(x.v):""}<sup>${x.v}</sup>${esc(TRN==="ST"&&x.st?x.st:TRN==="WG"&&x.wg?x.wg:TRN==="HSV"&&x.hsv?x.hsv:x.sv)}</span>`).join(" ")+`</p>`}).join("");
   $("#chnav").innerHTML=`<button data-ch="${ch-1}" ${ch<=1?"disabled":""}>‹ ${Bn()} ${ch>1?ch-1:""}</button><button data-ch="${ch+1}" ${ch>=BKS[BK].ch?"disabled":""}>${Bn()} ${ch<BKS[BK].ch?ch+1:""} ›</button>`;
   $("#tl").innerHTML=tlHTML();$("#fec").innerHTML=feChip();
   tnote();if(!keepScroll)scrollTo(0,0);
 }
 const ARAM={daniel:"Daniël 2:4b tot en met 7:28 is",ezra:"Ezra 4:8 tot en met 6:18 en 7:12-26 zijn",jeremia:"Jeremia 10:11 is"};
 function tnote(){
-  $("#tlab").textContent=TRN;$("#tlong").textContent=({SV:"Statenvertaling",ST:"Stijn-vertaling",HSV:"Herziene Statenvertaling"}[TRN])+" ▾";
+  $("#tlab").textContent=TRN;$("#tlong").textContent=({SV:"Statenvertaling",ST:"Stijn-vertaling",WG:"Woordgetrouw",HSV:"Herziene Statenvertaling"}[TRN])+" ▾";
   document.querySelectorAll("#tmenu button").forEach(b=>b.setAttribute("aria-checked",b.dataset.tr===TRN));
   if(TRN==="ST"){$("#tnote").innerHTML=`<div class="note2 sans">${OTB()?"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Hebreeuwse grondtekst ernaast. Ze volgt de Statenvertaling en haar Hebreeuwse tekst (de Masoretische tekst) zo dicht mogelijk, ook in de versindeling. Waar de Statenvertaling een woord toevoegt dat niet in het Hebreeuws staat, volgt de Stijn-vertaling de Statenvertaling. De Godsnaam (JHWH), die de Statenvertaling als HEERE weergeeft, staat hier als HEER"+(BK==="psalmen"?", en naast het woord Heer als GOD.":".")+(ARAM[BK]?` ${ARAM[BK]} in de grondtekst niet in het Hebreeuws maar in het Aramees geschreven; daar is de Aramese tekst gevolgd.`:""):"De Stijn-vertaling is een hertaling van de Statenvertaling in hedendaags Nederlands, gemaakt met de Griekse grondtekst ernaast. Ze volgt de Statenvertaling en haar Griekse tekst (Textus Receptus) zo dicht mogelijk. Waar de Statenvertaling een woord toevoegt dat niet in het Grieks staat, volgt de Stijn-vertaling de Statenvertaling."}</div>`;return}
+  if(TRN==="WG"){$("#tnote").innerHTML=`<div class="note2 sans">${C.verses.some(x=>x.wg)?"Woordgetrouw is rechtstreeks uit het Grieks vertaald, in lopende zinnen. De basis is de tekst van de oudste handschriften (SBL Greek New Testament). Woorden tussen [vierkante haken] staan alleen in de Textus Receptus. Tik op een vers en kies Vertalingen vergelijken voor de toelichting bij de vertaalkeuzes.":"Woordgetrouw is nog een voorbeeld en bestaat nu alleen voor <a href=\"#lukas-2\">Lukas 2</a>. Hier lees je de Statenvertaling."}</div>`;return}
   $("#tnote").innerHTML="";
 }
 
@@ -749,6 +751,7 @@ function vergelijk(x){
   const body=(vn?`<div class="rd" style="background:var(--hl)"><small style="color:inherit">Verschil in grondtekst</small><p>${esc(vn)}</p></div>`:x.bsbn.length?`<div class="rd" style="background:var(--hl)"><small style="color:inherit">Verschil in grondtekst (voetnoot van de BSB, Engels)</small><p lang="en">${esc(x.bsbn.join(" "))}</p></div>`:"")
    +(OTB()?row("Statenvertaling","1637, Nederlands, Masoretische tekst",x.sv)
      +(x.st?row("Stijn-vertaling","hertaling van de Statenvertaling in hedendaags Nederlands",x.st):"")
+     +(x.wg?row("Woordgetrouw","rechtstreeks uit de grondtekst in hedendaags Nederlands",x.wg)+(x.wgn?`<div class="rd"><small>Toelichting bij Woordgetrouw</small><p>${esc(x.wgn)}</p></div>`:""):"")
      +(x.hsv?row("Herziene Statenvertaling","2010, Nederlands, Masoretische tekst",x.hsv):"")
      +(hasGloss(x)?row("Letterlijk uit het "+TAAL(x),"werkvertaling van de tool, WLC",x.w.map(w=>g(w[3])).join(" ")):"")
      +(x.lxx?`<div class="sq" lang="grc"><cite>Septuaginta · 3e-2e eeuw v.Chr., Grieks (Rahlfs)</cite><span class="lxx">${esc(x.lxx)}</span></div>`:"")
@@ -756,6 +759,7 @@ function vergelijk(x){
      +row("Berean Standard Bible","2022, Engels, Masoretische tekst",x.bsb,"en")
    :row("Statenvertaling","1637, Nederlands, Textus Receptus",x.sv)
    +(x.st?row("Stijn-vertaling","hertaling van de Statenvertaling in hedendaags Nederlands",x.st):"")
+     +(x.wg?row("Woordgetrouw","rechtstreeks uit de grondtekst in hedendaags Nederlands",x.wg)+(x.wgn?`<div class="rd"><small>Toelichting bij Woordgetrouw</small><p>${esc(x.wgn)}</p></div>`:""):"")
    +(x.hsv?row("Herziene Statenvertaling","2010, Nederlands, Textus Receptus",x.hsv):"")
    +(hasGloss(x)?row("Letterlijk uit het Grieks","werkvertaling van de tool, SBLGNT",x.w.map(w=>g(w[3])).join(" ")):"")
    +row("King James Version","1611, Engels, Textus Receptus",x.kjv,"en")
